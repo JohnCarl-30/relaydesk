@@ -107,9 +107,9 @@ npx --yes tsx eval/compare-retrievers.ts
 
 After the 2026-09-11 corpus split, count was **44/44** hit@1 and hit@3 on the 44 labeled rows, and chunked 42/44 and 43/44. With the hard rows (2026-10-22), count is **50/60** and **55/60**, chunked **46/60** and **49/60**. Do not promote chunked.
 
-The 10 count misses at hit@1 are all hard rows. Five still miss at hit@3: "pay for 10 people", "who can delete the whole workspace", "data to stay unsampled", "pull our raw data out every night" and the typo row. Most are vocabulary gaps, which a lexical retriever with no stemming can't close. That makes them the rows to watch when hybrid comes back. The tables below are the 2026-08-28 A/B snapshots.
+The 10 count misses at hit@1 are all hard rows. Five still miss at hit@3: "pay for 10 people", "who can delete the whole workspace", "data to stay unsampled", "pull our raw data out every night" and the typo row. Most are vocabulary gaps, which a lexical retriever with no stemming can't close. That makes them the rows to watch if hybrid comes back. The tables below are the 2026-08-28 A/B snapshots.
 
-`compare-retrievers.ts` runs count and chunked. BM25 and hybrid below came from the old endpoint's variants; `retrieve(q, { mode: "bm25" })` and `retrieveHybrid()` in `src/lib/rag.ts` still exist to re-run them in code.
+`compare-retrievers.ts` runs count and chunked. BM25 and hybrid below came from the old endpoint's variants; `retrieve(q, { mode: "bm25" })` in `src/lib/rag.ts` still re-runs BM25 in code.
 
 Lexical means (rag-eval-harness), 40-row golden, 2026-08-28:
 
@@ -124,7 +124,7 @@ Hit@1 / hit@3 vs `expected_slug` on 36 in-corpus rows: both **30/36** and **35/3
 
 ## Hybrid (MiniLM + RRF)
 
-Local `Xenova/all-MiniLM-L6-v2` via `@huggingface/transformers`. First call downloads the model into `.cache/transformers` (gitignored). The widget does not use it.
+Local `Xenova/all-MiniLM-L6-v2` via `@huggingface/transformers`. Removed on 2026-11-19 because nothing called it. To re-run it, restore `src/lib/embed.ts`, `retrieveHybrid` and `fuseRrf` from the commit before "Delete the unused hybrid retriever".
 
 Lexical means (rag-eval-harness), 40-row golden, 2026-08-28:
 
@@ -240,20 +240,30 @@ npx --yes tsx eval/bench.ts
 
 ## Agent loop
 
-`answerQuestion(question, { path: "agent" })` swaps the fixed graph for a loop where the model picks its own tools: `search_help_center`, `reply`, and `hand_off` ([`src/lib/agent.ts`](../src/lib/agent.ts), #70). It calls `/chat/completions` with `fetch`, no framework. The graph stays the default, and without a model the agent path falls back to the graph.
+By default the widget answers with a fixed pipeline: search the help center, write an answer, and search again with other words if the first results miss. The agent loop is the alternative. The model gets three tools, `search_help_center`, `reply` and `hand_off`, and decides for itself when to search, when to answer, and when to pass the question to a person. It's about 250 lines of TypeScript calling `/chat/completions` with plain `fetch`, no agent framework ([`src/lib/agent.ts`](../src/lib/agent.ts), #70).
 
-- **Before the loop:** acknowledgements, explicit requests for a person, follow-ups naming things the articles don't cover, and unpriced price questions. The model never sees these. The coverage check is left to the model, since searching again is the point of the loop.
-- **Step cap:** 4 model calls. A model still searching after that is handed to a person.
-- **Bad tool arguments** (invalid JSON, a missing field, an unknown tool) go back to the model as the tool result, so it can try again within the cap.
-- **Citations** are kept only for articles a search returned. A reply left with none goes back to the model.
-- **No tool call, or a failed model call:** the visitor gets the graph's extractive answer, as when the graph's own model call fails.
-- **Traces:** one `agent.model` generation and one `agent.tool` span per step under `support.answer`, which records `answer.path`, `agent.steps` and `agent.stop`.
+The widget doesn't use it yet. Nothing in the app passes `path: "agent"` to `answerQuestion()`, so only the evals below and `eval/judge-candidates.ts` run it. Without a model key it falls back to the fixed pipeline.
 
-To compare the two paths, run the same experiments with `RELAYDESK_ANSWER_PATH=agent` and a different `--run-name`. Compare faithfulness, escalation, `english_reply`, steps, latency and cost. `hit_at_1` and `hit_at_3` score the fixed first retrieval on the question, so they come out the same on both paths and say nothing about the agent's own searches.
+The model picks its tools, but the code decides what reaches the customer:
+
+- Some questions never reach the model: thank-yous, requests for a person, questions about the visitor's own records, follow-ups about things no article covers, and price questions the articles don't price. Thank-yous get a short reply and the rest open a ticket.
+- Whether the help center covers a question is left to the model, since searching again with other words is the reason the loop exists.
+- The model gets 4 calls. If it's still searching after that, the question goes to a person.
+- A reply can only cite articles a search returned. If it cites none of them, the model is told to cite one or hand off.
+- A reply worded as a refusal counts as a hand-off, so the customer still gets a ticket.
+- Retrieval decides whether an answer is confident, not the model. The best cited article has to score at least `CONFIDENT_MIN_SCORE`.
+- Broken tool calls (invalid JSON, a missing field, a tool that doesn't exist) go back to the model as an error, so it can retry within its 4 calls.
+- If the model makes no tool call or the API call fails, the visitor gets the fixed pipeline's extractive answer, quoted from the article.
+
+Every step is traced in Langfuse: an `agent.model` generation and an `agent.tool` span per step, under a `support.answer` trace that records `answer.path`, `agent.steps` and `agent.stop`.
+
+To compare the two paths, run the same experiments once per path with different `--run-name`s. Set `OPENAI_API_KEY` first. Without a model the suite quietly runs the fixed pipeline both times and the two runs come out identical.
 
 ```bash
 npx --yes tsx eval/run-experiments.ts --run-name graph
 RELAYDESK_ANSWER_PATH=agent npx --yes tsx eval/run-experiments.ts --run-name agent
 ```
+
+Compare faithfulness, escalation, `english_reply`, steps, latency and cost. `hit_at_1` and `hit_at_3` won't differ: they score the first search on the question, which is the same on both paths, and never see the agent's own searches.
 
 Not run yet. The comparison needs a funded model key.
