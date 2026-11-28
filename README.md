@@ -37,7 +37,7 @@ Every pull request runs four Langfuse experiments ([`experiments.yml`](.github/w
 **Not proven yet**
 
 - No real business uses it yet. I wrote the test questions myself, against Nimbus, a made-up company.
-- `faithfulness`, the LLM judge, isn't scored in CI because it needs a model key. I also haven't checked the judge against answers labeled by hand.
+- `faithfulness`, the LLM judge, isn't scored in CI because it needs a model key. I labeled 50 answers by hand to check the judge. Claude Sonnet 5.5 agrees on 49 of them, but only 3 of the 50 were unfaithful and it caught 2. That's too few bad answers to trust the judge yet.
 
 ## Run
 
