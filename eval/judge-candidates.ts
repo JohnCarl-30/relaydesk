@@ -1,7 +1,7 @@
 /**
  * Writes the answers a person labels to calibrate the faithfulness judge.
  *
- *   OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama OPENAI_MODEL=qwen3:4b-instruct \
+ *   OPENAI_BASE_URL=https://api.anthropic.com/v1 OPENAI_API_KEY=sk-ant-... OPENAI_MODEL=claude-haiku-5-5 \
  *     npx --yes tsx eval/judge-candidates.ts                     # graph path, every golden row
  *   RELAYDESK_ANSWER_PATH=agent ... npx --yes tsx eval/judge-candidates.ts --limit 25
  *
@@ -25,7 +25,7 @@ const path: AnswerPath = process.env.RELAYDESK_ANSWER_PATH === "agent" ? "agent"
 const limitArg = process.argv.indexOf("--limit");
 const limit = limitArg === -1 ? Infinity : Number(process.argv[limitArg + 1]);
 
-if (!hasLlm()) throw new Error("Set OPENAI_API_KEY (any value for Ollama) so the model writes the answers.");
+if (!hasLlm()) throw new Error("Set OPENAI_API_KEY so the model writes the answers.");
 if (!(limit > 0)) throw new Error("--limit needs a positive number.");
 
 async function main() {
