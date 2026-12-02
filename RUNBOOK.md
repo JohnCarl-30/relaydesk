@@ -17,6 +17,7 @@ What to check and do when something is wrong, and how to host it. Production is 
 | Public URL | Embed snippets, invite links, links in staff emails | `RELAYDESK_PUBLIC_URL`, else the request's `Host` (never `X-Forwarded-Host`, which visitors can set) |
 | Staff login | `/login`, email + password, signed 7-day cookie | Nimbus demo: `staff@nimbus.demo` / `RELAYDESK_ADMIN_PASSWORD` (default `nimbus-demo`). Signing key: `RELAYDESK_SESSION_SECRET`, else one generated into `settings` |
 | Co-pilot | Drafts on every new ticket | **AI drafts on/off** in the inbox header, or `business_settings` key `copilot` |
+| Ticket follow-ups | Optional. Inngest runs the ticket emails, co-pilot run, reminders and auto-close (`src/inngest/functions.ts`) through `/api/inngest`; service `inngest` (profile) when self-hosted | `INNGEST_*`. Without them the emails and draft run once after the response, and nothing reminds. See [Ticket follow-ups](#ticket-follow-ups-inngest) |
 | CI | `.github/workflows/test.yml` | `npm test`, `npm run test:e2e` |
 
 ## Health check
@@ -169,6 +170,23 @@ Dokploy runs this `docker-compose.yml` from `main` and gets the certificate itse
 7. **Check:** `curl -s https://relaydesk.dyeyc.dev/api/health` returns `{"ok":true}`. Then run the [health check](#health-check) with that address as `HOST`.
 
 Data lives in the `relaydesk-data` named volume, which survives redeploys. Once the dashboard has its own domain, close its raw port: `docker service update --publish-rm "published=3000,target=3000,mode=host" dokploy`.
+
+### Ticket follow-ups (Inngest)
+
+Optional. With it, the new-ticket email, the co-pilot run and the reply email retry when they fail, and each goes out once even across retries. Staff get a reminder when a ticket waits 2 hours for a reply (the assignee, else everyone) and again at a day (everyone). With `RELAYDESK_AUTO_CLOSE_DAYS` set, a ticket closes itself that many days after a staff reply the customer never answered. Every Monday at 9:00 Manila time, staff get a gap report: last week's ticket questions that came up more than once, grouped by topic, so they know which articles to write. Set `RELAYDESK_PUBLIC_URL` for its link to Articles. Without Inngest, the emails and the draft run once after the response, as before.
+
+Self-hosted next to the app:
+
+1. In `.env.docker` (or Dokploy's Environment tab): `INNGEST_EVENT_KEY` from `openssl rand -hex 16`, `INNGEST_SIGNING_KEY` from `openssl rand -hex 32`, and `INNGEST_BASE_URL=http://inngest:8288`. On Dokploy, also `COMPOSE_PROFILES=inngest`.
+2. `docker compose --profile inngest up -d --build`. The server finds the app at `http://relaydesk:3000/api/inngest` itself.
+3. **Check:** `ssh -L 8288:127.0.0.1:8288 <host>`, then open `http://localhost:8288`. The `relaydesk` app should list six functions. Run [health check](#health-check) step 3 and watch `email-staff-new-ticket`, `draft-reply-new-ticket` and `remind-unanswered-ticket` start.
+
+- **Events hold ids only.** Names, emails and messages stay in SQLite and each step reads them there, so Inngest's run history holds nothing a customer wrote.
+- **SQLite decides, events wake.** A reminder checks the ticket is still `open` before it sends, so a reply that never arrived as an event doesn't cause a wrong nudge.
+- **The dashboard has no login**, so its port stays on loopback.
+- **Its state** is in the `inngest-data` volume. Losing it loses pending reminders and auto-closes, nothing else: tickets and messages live in SQLite.
+
+Inngest Cloud works too: set both keys from its dashboard, leave out `INNGEST_BASE_URL` and the profile, and sync `https://<your domain>/api/inngest` under **Apps**.
 
 ### Backups
 

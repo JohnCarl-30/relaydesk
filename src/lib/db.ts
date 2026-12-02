@@ -450,6 +450,22 @@ export function listMessages(conversationId: string): Message[] {
     .all(conversationId) as Message[];
 }
 
+export function getMessage(conversationId: string, id: string): Message | undefined {
+  return db()
+    .prepare("SELECT * FROM messages WHERE id = ? AND conversation_id = ?")
+    .get(id, conversationId) as Message | undefined;
+}
+
+/**
+ * The newest staff message in a conversation, by insert order. Read right after replyToTicket, with no
+ * await in between, it is the reply that call just saved.
+ */
+export function latestStaffMessage(conversationId: string): Message | undefined {
+  return db()
+    .prepare("SELECT * FROM messages WHERE conversation_id = ? AND role = 'agent' ORDER BY rowid DESC LIMIT 1")
+    .get(conversationId) as Message | undefined;
+}
+
 /** Opens (or updates the email on) the ticket for a conversation the caller already scoped. */
 export function createTicket(conversationId: string, email: string): Ticket {
   const existing = db()
@@ -524,6 +540,11 @@ export function listTickets(businessId: string): Ticket[] {
        FROM tickets t WHERE t.business_id = ? ORDER BY t.updated_at DESC`,
     )
     .all(businessId) as Ticket[];
+}
+
+/** Every business's tickets opened since an ISO time, for the weekly gap report. */
+export function ticketsCreatedSince(since: string): Ticket[] {
+  return db().prepare("SELECT * FROM tickets WHERE created_at >= ? ORDER BY created_at").all(since) as Ticket[];
 }
 
 export function getTicket(businessId: string, id: string): Ticket | undefined {

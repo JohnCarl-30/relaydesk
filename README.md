@@ -92,6 +92,8 @@ With `RESEND_API_KEY` on the server, every staff member of a business gets an em
 
 When staff reply, the customer gets the reply by email too, if they left an address in the widget. If the chat is still open, the reply also shows up there within 15 seconds.
 
+With [Inngest](RUNBOOK.md#ticket-follow-ups-inngest) set up, these emails and the co-pilot draft retry when they fail, staff get a reminder when a ticket waits 2 hours for a reply and again at a day, and a ticket can close itself after the customer goes quiet (`RELAYDESK_AUTO_CLOSE_DAYS`). Every Monday, staff also get a gap report: the questions that became tickets more than once last week, grouped by topic, so they know which articles to write next.
+
 ### ElevenLabs, per business
 
 With `ELEVENLABS_API_KEY` on the server, a business can switch its widget to ElevenLabs under **Setup → Voice**. The widget then records the question, ElevenLabs Scribe (`scribe_v2`) transcribes it, and the answer plays in an ElevenLabs voice. That works in every browser with a microphone, Firefox included. The browser's voice stays the default and the fallback.

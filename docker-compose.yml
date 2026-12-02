@@ -61,5 +61,38 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Optional: ticket follow-ups (retried emails and co-pilot runs, reminders, auto-close), RUNBOOK.md →
+  # Ticket follow-ups. Needs INNGEST_EVENT_KEY, INNGEST_SIGNING_KEY and INNGEST_BASE_URL=http://inngest:8288
+  # in .env.docker, then: docker compose --profile inngest up -d
+  inngest:
+    image: inngest/inngest:v1.53.0
+    profiles: ["inngest"]
+    command:
+      - inngest
+      - start
+      - --host
+      - 0.0.0.0
+      - --sqlite-dir
+      - /var/lib/inngest
+      # Where the app serves its functions, inside this network rather than the public address.
+      - --sdk-url
+      - http://relaydesk:3000/api/inngest
+    ports:
+      # Loopback only: the dashboard has no login. Open it over `ssh -L 8288:127.0.0.1:8288 <host>`.
+      - "127.0.0.1:8288:8288"
+    env_file:
+      # It reads INNGEST_EVENT_KEY and INNGEST_SIGNING_KEY from the same file as the app.
+      - path: .env
+        required: false
+      - path: .env.docker
+        required: false
+    volumes:
+      - inngest-data:/var/lib/inngest
+    depends_on:
+      relaydesk:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   relaydesk-data:
+  inngest-data:

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { emitTicketEvent } from "@/inngest/emit";
+import { ticketClosed } from "@/inngest/events";
 import { readBody } from "@/lib/api";
 import { getTicket, listMessages, updateTicket } from "@/lib/db";
 import { checkTicketPatch } from "@/lib/ticket-patch";
@@ -42,6 +44,10 @@ export async function PATCH(
   const ticket = updateTicket(staff.business_id, id, checked.patch);
   if (!ticket) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
+  }
+  if (checked.patch.status === "closed") {
+    // Stops this ticket's reminder and auto-close waits.
+    emitTicketEvent(() => ticketClosed.create({ businessId: staff.business_id, ticketId: ticket.id }));
   }
   return NextResponse.json({ ticket });
 }

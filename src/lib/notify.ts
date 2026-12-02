@@ -53,6 +53,80 @@ export function newTicketRequest(
   };
 }
 
+/** The Resend call that tells staff a customer is still waiting for a reply. Sent by the Inngest reminders. */
+export function reminderRequest(
+  config: ResendConfig,
+  input: {
+    businessName: string;
+    ticket: Pick<Ticket, "id" | "preview">;
+    staffEmails: string[];
+    origin: string;
+    /** How long it has waited, in words: "2 hours", "a day". */
+    waited: string;
+  },
+): { url: string; init: RequestInit } {
+  const { ticket } = input;
+  const text = [
+    `A customer has waited ${input.waited} for a reply:`,
+    ``,
+    `"${ticket.preview}"`,
+    ``,
+    `Open the ticket: ${input.origin}/inbox/${ticket.id}`,
+  ].join("\n");
+  return {
+    url: `${config.baseUrl}/emails`,
+    init: {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: config.from,
+        to: input.staffEmails,
+        subject: `Still waiting for a reply (${input.businessName}): ${ticket.preview.slice(0, 60)}`,
+        text,
+      }),
+    },
+  };
+}
+
+/** The weekly email that tells staff which questions the help center keeps failing. Sent by Inngest. */
+export function gapReportRequest(
+  config: ResendConfig,
+  input: {
+    businessName: string;
+    groups: { term: string; questions: string[] }[];
+    staffEmails: string[];
+    /** RELAYDESK_PUBLIC_URL, for the link to Articles; the email leaves the link out without it. */
+    origin?: string;
+  },
+): { url: string; init: RequestInit } {
+  const shown = input.groups.slice(0, 5);
+  const text = [
+    `These questions came up more than once last week, and the help center couldn't answer them, so each one became a ticket:`,
+    ...shown.flatMap((g) => [
+      ``,
+      `"${g.term}": ${g.questions.length} questions`,
+      ...g.questions.slice(0, 3).map((q) => `  - ${q}`),
+    ]),
+    ``,
+    `An article for each would let the bot answer next time.`,
+    ...(input.origin ? [`Add one: ${input.origin}/inbox/articles`] : []),
+  ].join("\n");
+  const topics = shown.length === 1 ? "1 topic" : `${shown.length} topics`;
+  return {
+    url: `${config.baseUrl}/emails`,
+    init: {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: config.from,
+        to: input.staffEmails,
+        subject: `${topics} your help center doesn't cover (${input.businessName})`,
+        text,
+      }),
+    },
+  };
+}
+
 /** Sends the new-ticket email. Never throws: a mail outage must not break the chat. */
 export async function notifyNewTicket(
   input: { businessId: string; businessName: string; ticket: Ticket; origin: string },
