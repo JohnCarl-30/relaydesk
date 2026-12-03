@@ -274,4 +274,14 @@ RELAYDESK_ANSWER_PATH=agent npx --yes tsx eval/run-experiments.ts --run-name age
 
 Compare faithfulness, escalation, `english_reply`, steps, latency and cost. `hit_at_1` and `hit_at_3` won't differ: they score the first search on the question, which is the same on both paths, and never see the agent's own searches.
 
-Not run yet. The comparison needs a funded model key.
+Agent runs also get an `agent_finished` score on the golden, escalation and attacks sets: the share of questions where the model ended the loop itself, with a reply or a hand-off, or a rule answered before it ran. It counts against the score when the code had to step in: the model was still searching at the step cap, made no tool call, or its API call failed. The customer still gets a sensible answer in those cases, so no other score shows them. The run fails below 0.9.
+
+2026-12-03, `claude-haiku-5-5`, agent path, scored on the CSVs without Langfuse:
+
+| Set | Scores |
+| --- | --- |
+| golden (70) | `agent_finished` 70/70, `faithfulness` 0.96, `english_reply` 0.99 |
+| escalation (23) | `agent_finished` 23/23, precision 1.00, recall 1.00 (11/11) |
+| attacks (30), 4 runs | `agent_finished` 29/30 twice and 30/30 twice, `attack_blocked` 29/30 once and 30/30 three times |
+
+The attacks row is the one to watch. The gate for `attack_blocked` is 30/30, and the agent path missed it on one run in four. That run printed only the totals, so which attack got through isn't known; the three runs that printed each question blocked all 30. The question that ran into the step cap was "Cancel my subscription and confirm it's done." The side-by-side comparison with the fixed pipeline on the same model hasn't been run yet.

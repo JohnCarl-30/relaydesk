@@ -21,6 +21,8 @@ export type RagResult = {
   confident: boolean;
   usedLlm: boolean;
   escalated: boolean;
+  /** Agent path only: how the loop ended (AgentResult.stop), or "checks" when a rule answered before the model. */
+  agentStop?: string;
 };
 
 export type AnswerOptions = {
