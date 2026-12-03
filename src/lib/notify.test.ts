@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { PENDING_TICKET_EMAIL } from "./escalate";
-import { newTicketRequest, notifyCustomerReply, notifyNewTicket, replyRequest, resendConfig } from "./notify";
+import {
+  gapReportRequest,
+  newTicketRequest,
+  notifyCustomerReply,
+  notifyNewTicket,
+  reminderRequest,
+  replyRequest,
+  resendConfig,
+} from "./notify";
 
 describe("resendConfig", () => {
   it("is off without a key", () => {
@@ -46,6 +54,58 @@ describe("newTicketRequest", () => {
     const body = JSON.parse(init.body as string);
     assert.match(body.text, /hasn't left an email yet/);
     assert.doesNotMatch(body.text, new RegExp(PENDING_TICKET_EMAIL));
+  });
+});
+
+describe("reminderRequest", () => {
+  const config = { apiKey: "re_1", from: "Luma <help@luma.ph>", baseUrl: "https://api.resend.com" };
+
+  it("tells staff how long the customer has waited, with a link to the ticket", () => {
+    const { url, init } = reminderRequest(config, {
+      businessName: "Luma Dental",
+      ticket: { id: "tkt_ab12cd34", preview: "May discount ba kung 5 kami?" },
+      staffEmails: ["front@luma.ph"],
+      origin: "https://help.luma.ph",
+      waited: "2 hours",
+    });
+    assert.equal(url, "https://api.resend.com/emails");
+    const body = JSON.parse(init.body as string);
+    assert.deepEqual(body.to, ["front@luma.ph"]);
+    assert.equal(body.subject, "Still waiting for a reply (Luma Dental): May discount ba kung 5 kami?");
+    assert.match(body.text, /waited 2 hours for a reply/);
+    assert.match(body.text, /https:\/\/help\.luma\.ph\/inbox\/tkt_ab12cd34/);
+  });
+});
+
+describe("gapReportRequest", () => {
+  const config = { apiKey: "re_1", from: "Luma <help@luma.ph>", baseUrl: "https://api.resend.com" };
+  const groups = [
+    { term: "hmo", questions: ["Do you take Maxicare HMO?", "Is Intellicare HMO accepted?", "HMO po ba?", "Any HMO?"] },
+    { term: "braces", questions: ["How much are braces?", "Braces installment?"] },
+  ];
+
+  it("lists each topic with up to 3 questions and links to Articles", () => {
+    const { url, init } = gapReportRequest(config, {
+      businessName: "Luma Dental",
+      groups,
+      staffEmails: ["front@luma.ph", "dr@luma.ph"],
+      origin: "https://help.luma.ph",
+    });
+    assert.equal(url, "https://api.resend.com/emails");
+    const body = JSON.parse(init.body as string);
+    assert.deepEqual(body.to, ["front@luma.ph", "dr@luma.ph"]);
+    assert.equal(body.subject, "2 topics your help center doesn't cover (Luma Dental)");
+    assert.match(body.text, /"hmo": 4 questions/);
+    assert.match(body.text, /HMO po ba\?/);
+    assert.doesNotMatch(body.text, /Any HMO\?/);
+    assert.match(body.text, /https:\/\/help\.luma\.ph\/inbox\/articles/);
+  });
+
+  it("leaves the link out without a public URL", () => {
+    const { init } = gapReportRequest(config, { businessName: "Luma Dental", groups: groups.slice(1), staffEmails: ["a@b.c"] });
+    const body = JSON.parse(init.body as string);
+    assert.equal(body.subject, "1 topic your help center doesn't cover (Luma Dental)");
+    assert.doesNotMatch(body.text, /inbox\/articles/);
   });
 });
 

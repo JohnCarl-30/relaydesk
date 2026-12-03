@@ -1,5 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { emitTicketEvent } from "@/inngest/emit";
+import { ticketClosed } from "@/inngest/events";
 import { loadHelpCenter } from "./business";
 import { runCopilot } from "./copilot";
 import {
@@ -214,6 +216,10 @@ export function buildMcpServer(businessId: string): McpServer {
       if ("error" in checked) return fail(checked.error);
       const ticket = updateTicket(businessId, ticket_id, checked.patch);
       if (!ticket) return notFound(ticket_id);
+      if (checked.patch.status === "closed") {
+        // Same as closing in the inbox: stops this ticket's reminder and auto-close waits.
+        emitTicketEvent(() => ticketClosed.create({ businessId, ticketId: ticket.id }));
+      }
       return ok({ ticket: { id: ticket.id, status: ticket.status, assignee: ticket.assignee } });
     }),
   );
