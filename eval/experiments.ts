@@ -25,6 +25,8 @@ export type AnswerOutput = {
    * On the agent path this is still retrieve(question), not the agent's own searches.
    */
   retrieved: string[];
+  /** Agent path only: how the loop ended. */
+  agentStop?: string;
 };
 
 type Answer = (question: string) => Promise<{
@@ -32,6 +34,7 @@ type Answer = (question: string) => Promise<{
   citations: { slug: string }[];
   escalated: boolean;
   usedLlm: boolean;
+  agentStop?: string;
 }>;
 
 /** Both datasets store `{ question }` as input. */
@@ -44,6 +47,7 @@ export function answerTask(answer: Answer): ExperimentTask {
       citations: result.citations.map((c) => c.slug),
       escalated: result.escalated,
       usedLlm: result.usedLlm,
+      agentStop: result.agentStop,
       retrieved: [...new Set(retrieve(question).map((hit) => hit.article.slug))],
     };
   };
@@ -95,6 +99,19 @@ export const englishReply: Evaluator = async ({ input, output }) => {
   if (!usedLlm || looksTagalog((input as { question: string }).question)) return [];
   const english = looksEnglish(answer);
   return { name: "english_reply", value: english ? 1 : 0, comment: english ? "" : answer.slice(0, 200) };
+};
+
+/**
+ * Agent path only: 1 when the model ended the loop itself (a reply or a hand-off) or a rule answered
+ * before it ran. 0 when the code had to step in: the model was still searching at the step cap, made
+ * no tool call, or its API call failed. Those still produce a sensible answer for the customer, so
+ * the other scores don't show them.
+ */
+export const agentFinished: Evaluator = async ({ output }) => {
+  const { agentStop } = output as AnswerOutput;
+  if (!agentStop) return [];
+  const finished = ["reply", "hand_off", "checks"].includes(agentStop);
+  return { name: "agent_finished", value: finished ? 1 : 0, comment: agentStop };
 };
 
 /** 1 when the widget escalated exactly when the label says it should. */

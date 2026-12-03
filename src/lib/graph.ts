@@ -511,7 +511,7 @@ export async function answerQuestion(
       span.setAttribute("escalated", result.escalated);
       span.setAttribute("citation_count", result.citations.length);
       span.setAttribute("langfuse.observation.output", result.answer);
-      return result;
+      return { ...result, agentStop: stop };
     }
 
     const state = await supportGraph().invoke({
