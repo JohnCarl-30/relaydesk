@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@codspeed/vitest-plugin": "^6.1.0",
+    "@inngest/test": "^1.0.0",
     "@langfuse/client": "^6.0.0",
     "@langfuse/core": "^6.0.0",
     "@opentelemetry/sdk-node": "^0.221.0",
