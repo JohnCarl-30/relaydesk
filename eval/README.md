@@ -230,6 +230,8 @@ npx --yes tsx eval/copilot.ts
 
 2026-10-07: **13/13** on reason, topic, and question. The same author wrote the cases and the rules, so treat this as a regression check.
 
+`eval/copilot.test.ts` runs the same 13 cases in `npm test`, so a PR that gets one wrong fails CI.
+
 The eval first found that "I need a human" got an article answer instead of a ticket. `VISITOR_ESCALATE` only knew a few exact phrases. It now matches requests for a person by intent ("talk/speak/chat to…", "need a human", "…please"), while questions that only mention a person or an agent, like "a person's email" or "the user agent filter", stay questions. Both evals carry that case now (follow-ups **46/46**).
 
 ## Traces
