@@ -41,7 +41,10 @@ export function ReplyForm({ ticketId, email }: { ticketId: string; email: string
   }
 
   return (
-    <form onSubmit={onSubmit} className="border-t border-line bg-card p-4">
+    <form
+      onSubmit={onSubmit}
+      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(27_61_49/0.3)]"
+    >
       <textarea
         required
         value={body}
@@ -49,15 +52,15 @@ export function ReplyForm({ ticketId, email }: { ticketId: string; email: string
         onKeyDown={onKeyDown}
         rows={3}
         placeholder={`Reply to ${email}…`}
-        className="w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 text-sm outline-none ring-forest/20 focus:ring-2"
+        className="block w-full resize-none bg-transparent px-[18px] pb-2 pt-4 text-base leading-[1.6] outline-none placeholder:text-muted"
       />
-      {error ? <p role="alert" className="mt-1 text-sm text-copper">{error}</p> : null}
-      <div className="mt-2 flex items-center justify-between">
-        <p className="text-[11px] text-muted">⌘ Enter to send</p>
+      {error ? <p role="alert" className="px-[18px] pb-2 text-sm text-copper">{error}</p> : null}
+      <div className="flex items-center justify-between gap-3 border-t border-line px-[18px] py-3">
+        <p className="truncate text-xs text-muted">Replies go to {email} · ⌘ Enter to send</p>
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-forest px-3.5 py-1.5 text-sm text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
+          className="shrink-0 rounded-full bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
         >
           Send
         </button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { formatClock, Initials, StatusPill } from "@/components/ui";
+import { Fragment } from "react";
+import { formatClock, IconSend, Initials, StatusPill } from "@/components/ui";
 import { currentStaff } from "@/lib/auth";
 import { helpCenterPath, loadHelpCenter } from "@/lib/business";
 import { copilotEnabled } from "@/lib/copilot";
@@ -48,17 +49,22 @@ export default async function TicketPage({
       }
     : null;
   const runs = listRuns(ticket.id, 4);
+  // The handoff line sits after the last message before staff first replied.
+  const firstAgent = messages.findIndex((message) => message.role === "agent");
+  const handoffAfter = (firstAgent === -1 ? messages.length : firstAgent) - 1;
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card px-5 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card px-7 py-4 md:flex-nowrap">
           <div className="min-w-0">
             <Link href="/inbox" className="text-xs text-muted hover:text-ink lg:hidden">
               Inbox
             </Link>
-            <h1 className="truncate text-sm font-medium">{ticket.summary ?? ticket.preview}</h1>
-            <p className="truncate text-xs text-muted">{ticket.email}</p>
+            <h1 className="truncate font-serif text-xl leading-tight tracking-tight">{ticket.summary ?? ticket.preview}</h1>
+            <p className="mt-0.5 truncate text-xs text-muted">
+              {ticket.email} · opened {formatClock(ticket.created_at)}
+            </p>
           </div>
           <TicketActions
             ticketId={ticket.id}
@@ -68,8 +74,8 @@ export default async function TicketPage({
           />
         </header>
 
-        <ol className="flex-1 space-y-5 overflow-y-auto px-5 py-6">
-          {messages.map((message) => {
+        <ol className="flex-1 space-y-[18px] overflow-y-auto px-7 py-7">
+          {messages.map((message, index) => {
             const visitor = message.role === "visitor";
             const agent = message.role === "agent";
             const label = visitor ? name : agent ? "You" : "Nimbus bot";
@@ -79,16 +85,14 @@ export default async function TicketPage({
                 ? (JSON.parse(message.citations) as string[])[0]
                 : undefined;
             return (
-              <li
-                key={message.id}
-                className={visitor ? "mr-10 flex gap-3" : "ml-10 flex flex-row-reverse gap-3"}
-              >
+              <Fragment key={message.id}>
+              <li className={visitor ? "mr-10 flex max-w-[35rem] gap-3" : "ml-auto flex max-w-[35rem] flex-row-reverse gap-3"}>
                 {visitor ? (
                   <Initials email={ticket.email} />
                 ) : (
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs ${
-                      agent ? "bg-forest text-paper" : "border border-forest/20 bg-forest/5 text-forest"
+                    className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-sm font-medium ${
+                      agent ? "bg-forest text-paper" : "bg-forest-soft text-forest shadow-[inset_0_0_0_1px_rgb(27_61_49/0.2)]"
                     }`}
                     aria-hidden
                   >
@@ -96,10 +100,10 @@ export default async function TicketPage({
                   </span>
                 )}
                 <div className={`min-w-0 ${visitor ? "" : "flex flex-col items-end"}`}>
-                  <p className="mb-1 flex items-center gap-1.5 text-[11px] tabular-nums text-muted">
-                    <span className="font-medium text-ink">{label}</span>
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs tabular-nums text-muted">
+                    <span className="font-semibold text-ink">{label}</span>
                     {!visitor && !agent ? (
-                      <span className="rounded bg-forest/10 px-1 py-px text-[10px] font-medium uppercase tracking-wide text-forest">
+                      <span className="rounded-full bg-forest-soft px-1.5 py-0.5 text-[10px] font-medium leading-none text-forest">
                         Bot
                       </span>
                     ) : null}
@@ -108,10 +112,10 @@ export default async function TicketPage({
                   <div
                     className={
                       visitor
-                        ? "rounded-2xl rounded-tl-md border border-line bg-card px-4 py-3"
+                        ? "rounded-[18px] rounded-bl-[5px] bg-card px-4 py-3 shadow-[inset_0_0_0_1px_var(--line)]"
                         : agent
-                          ? "rounded-2xl rounded-tr-md bg-forest px-4 py-3 text-paper"
-                          : "rounded-2xl rounded-tr-md border border-forest/15 bg-forest/5 px-4 py-3"
+                          ? "rounded-[18px] rounded-br-[5px] bg-forest px-4 py-3 text-paper"
+                          : "rounded-[18px] rounded-br-[5px] bg-forest-soft px-4 py-3"
                     }
                   >
                     <p className="whitespace-pre-wrap text-sm leading-6">{message.body}</p>
@@ -129,12 +133,23 @@ export default async function TicketPage({
                   ) : null}
                 </div>
               </li>
+              {index === handoffAfter ? (
+                <li className="flex items-center gap-3.5 text-xs font-medium text-copper">
+                  <span className="h-px flex-1 bg-copper-soft" aria-hidden />
+                  <span className="flex min-w-0 items-center gap-2">
+                    <IconSend className="h-3.5 w-3.5 shrink-0" />
+                    <span>Passed to your team · {formatClock(ticket.created_at)}</span>
+                  </span>
+                  <span className="h-px flex-1 bg-copper-soft" aria-hidden />
+                </li>
+              ) : null}
+              </Fragment>
             );
           })}
         </ol>
 
         {ticket.status === "closed" ? (
-          <p className="border-t border-line bg-card px-5 py-3 text-sm text-muted">
+          <p className="border-t border-line bg-card px-7 py-4 text-sm text-muted">
             Closed. Reopen to reply.
           </p>
         ) : (
@@ -146,14 +161,15 @@ export default async function TicketPage({
               needsHumanReason={ticket.needs_human_reason}
               enabled={copilotEnabled(staff.business_id)}
             />
-            <ReplyForm ticketId={ticket.id} email={ticket.email} />
+            {/* One composer: a pending draft is the reply box, already filled in. */}
+            {draft ? null : <ReplyForm ticketId={ticket.id} email={ticket.email} />}
           </>
         )}
       </section>
 
-      <aside className="hidden w-72 shrink-0 flex-col border-l border-line bg-card xl:flex">
-        <div className="border-b border-line px-4 py-4">
-          <p className="text-[11px] font-medium uppercase tracking-widest text-muted">
+      <aside className="hidden w-[300px] shrink-0 flex-col border-l border-line bg-card xl:flex">
+        <div className="border-b border-line px-5 py-5">
+          <p className="text-xs font-medium text-muted">
             Customer
           </p>
           <div className="mt-3 flex items-center gap-3">
@@ -164,7 +180,7 @@ export default async function TicketPage({
             </div>
           </div>
         </div>
-        <dl className="divide-y divide-line px-4 text-sm">
+        <dl className="divide-y divide-line px-5 text-sm">
           <div className="flex items-center justify-between gap-3 py-2.5">
             <dt className="text-muted">Status</dt>
             <dd className="text-right tabular-nums"><StatusPill status={ticket.status} /></dd>
@@ -191,12 +207,12 @@ export default async function TicketPage({
           </div>
         </dl>
         {ticket.summary || ticket.intent || runs.length ? (
-          <div className="border-t border-line px-4 py-4">
-            <p className="text-[11px] font-medium uppercase tracking-widest text-muted">Co-pilot</p>
+          <div className="border-t border-line px-5 py-5">
+            <p className="text-xs font-medium text-muted">Co-pilot</p>
             {ticket.summary ? (
               <p className="mt-2 text-sm">
                 {ticket.topic ? (
-                  <span className="mr-1.5 rounded bg-forest/10 px-1.5 py-px text-[11px] text-forest">{ticket.topic}</span>
+                  <span className="mr-1.5 rounded-full bg-forest-soft px-2 py-1 text-xs font-medium leading-none text-forest">{ticket.topic}</span>
                 ) : null}
                 {ticket.summary}
               </p>
@@ -204,8 +220,8 @@ export default async function TicketPage({
             {ticket.intent && ticket.intent !== "none" ? (
               <p className="mt-2 text-sm">
                 <span
-                  className={`mr-1.5 rounded px-1.5 py-px text-[11px] ${
-                    ticket.intent === "churn_risk" ? "bg-copper/10 text-copper" : "bg-forest/10 text-forest"
+                  className={`mr-1.5 rounded-full px-2 py-1 text-xs font-medium leading-none ${
+                    ticket.intent === "churn_risk" ? "bg-copper-soft text-copper" : "bg-forest-soft text-forest"
                   }`}
                 >
                   {INTENT_LABEL[ticket.intent]}

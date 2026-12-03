@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeroChat, InboxSwitch, Reveal, RevealHeadline } from "@/components/landing";
+import { HeroChat, InboxSwitch, Reveal, RevealHeadline, StepArt } from "@/components/landing";
 import { IconChevron } from "@/components/ui";
 import { Brand } from "@/components/Brand";
 
@@ -39,17 +39,23 @@ const STEPS = [
 ];
 
 const UNDER_THE_HOOD = [
-  { stat: "55 of 60", label: "test questions where it found the FAQ entry with the answer", href: `${REPO}/blob/main/eval/README.md` },
-  { stat: "0", label: "tickets opened for questions the FAQ already answered, in 23 tests", href: `${REPO}/blob/main/eval/escalation.md` },
-  { stat: "Every update", label: "has to pass these tests before it reaches your site", href: `${REPO}/blob/main/.github/workflows/experiments.yml` },
-  { stat: "Daily", label: "backups of your tickets and conversations, and the restore is tested", href: `${REPO}/blob/main/RUNBOOK.md` },
+  { stat: "55 of 60", label: "test questions where it found the FAQ entry with the answer", href: `${REPO}/blob/main/eval/README.md`, link: "Retrieval test" },
+  { stat: "0", label: "tickets opened for questions the FAQ already answered, in 23 tests", href: `${REPO}/blob/main/eval/escalation.md`, link: "Escalation test" },
+  { stat: "Every", label: "update has to pass these tests before it reaches your site", href: `${REPO}/blob/main/.github/workflows/experiments.yml`, link: "The release check" },
+  { stat: "Daily", label: "backups of your tickets and conversations, and the restore is tested", href: `${REPO}/blob/main/RUNBOOK.md`, link: "Runbook" },
 ];
 
-function PrimaryCta() {
+const PAGE = "mx-auto max-w-[73rem] px-6";
+const PILL =
+  "group inline-flex items-center gap-2 rounded-full text-sm font-medium transition active:scale-[0.97]";
+
+function PrimaryCta({ onDeep = false, large = false }: { onDeep?: boolean; large?: boolean }) {
   return (
     <Link
       href="/signup"
-      className="group inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-3 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.97]"
+      className={`${PILL} ${large ? "px-7 py-4 text-base" : "px-5 py-3.5"} ${
+        onDeep ? "bg-paper text-deep hover:bg-card" : "bg-forest text-paper hover:bg-forest-2"
+      }`}
     >
       Set up your help desk
       <IconChevron className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -59,37 +65,38 @@ function PrimaryCta() {
 
 const fadeUp =
   "translate-y-2 opacity-0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-seen:translate-y-0 group-data-seen:opacity-100";
+const eyebrow = "text-sm text-muted";
 
 export default function LandingPage() {
   return (
     <div className="min-h-full bg-paper text-ink">
       <a
         href="#main"
-        className="sr-only z-50 rounded-md bg-forest px-3 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+        className="sr-only z-50 rounded-md bg-paper px-3 py-2 text-sm text-deep focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6 text-sm">
+      <header data-surface="dark" className="sticky top-0 z-30 bg-deep/95 backdrop-blur">
+        <div className={`${PAGE} flex h-[4.5rem] items-center justify-between text-sm`}>
           <Link href="/">
-            <Brand />
+            <Brand onDeep />
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-1 sm:gap-5">
-            <a href="#how" className="hidden px-2 py-1.5 text-muted transition-colors hover:text-ink sm:block">
+          <nav aria-label="Main" className="flex items-center gap-1 text-on-deep-muted sm:gap-5">
+            <a href="#how" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
               How it works
             </a>
-            <Link href="/demo" className="hidden px-2 py-1.5 text-muted transition-colors hover:text-ink sm:block">
+            <Link href="/demo" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
               Demo
             </Link>
-            <a href="#contact" className="hidden px-2 py-1.5 text-muted transition-colors hover:text-ink sm:block">
+            <a href="#contact" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
               Contact
             </a>
-            <Link href="/login" className="px-2 py-1.5 text-muted transition-colors hover:text-ink">
+            <Link href="/login" className="px-2 py-1.5 transition-colors hover:text-paper">
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-forest px-3.5 py-1.5 text-paper transition hover:bg-forest-2 active:scale-[0.97]"
+              className="rounded-full bg-paper px-4 py-2 font-medium text-deep transition hover:bg-card active:scale-[0.97]"
             >
               Start free
             </Link>
@@ -98,89 +105,78 @@ export default function LandingPage() {
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-16 pt-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:pt-20">
-          <Reveal>
-            <p className={`text-sm font-medium text-copper ${fadeUp}`}>
-              For clinics, online brands, and service businesses that answer the same questions all day
-            </p>
-            <RevealHeadline
-              className="mt-4 font-serif text-[2.6rem] leading-[1.04] tracking-tight sm:text-5xl xl:text-[3.25rem]"
-              lines={[
-                "Answers your customers",
-                "from your own FAQ.",
-                <em key="hand-off" className="text-forest">
-                  The hard ones come to you.
-                </em>,
-              ]}
-            />
-            <p className={`mt-6 max-w-md leading-7 text-muted delay-500 ${fadeUp}`}>
-              Relaydesk sits on your website, answers from your FAQ, and links the entry it used. When your FAQ
-              doesn&apos;t cover a question, it opens a ticket for your team.
-            </p>
-            <div className={`mt-8 flex flex-wrap items-center gap-3 delay-[600ms] ${fadeUp}`}>
-              <PrimaryCta />
-              <Link
-                href="/demo"
-                className="rounded-full px-5 py-3 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.97]"
-              >
-                Try the demo
-              </Link>
-            </div>
-            <p className={`mt-4 text-[13px] text-muted delay-700 ${fadeUp}`}>
-              Paste your FAQ, add one line to your site. No call with sales.
-            </p>
-          </Reveal>
-          <HeroChat />
-        </section>
-
-        <section className="border-t border-line">
-          <div className="mx-auto max-w-3xl px-6 py-20 sm:py-24">
-            <InboxSwitch />
+        <section data-surface="dark" className="bg-deep text-paper">
+          <div
+            className={`${PAGE} grid items-center gap-12 pb-24 pt-14 xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-10 xl:pb-28 xl:pt-16`}
+          >
+            <Reveal>
+              <p className={`max-w-sm text-sm text-on-deep-muted ${fadeUp}`}>
+                For clinics, online brands, and service businesses that answer the same questions all day
+              </p>
+              <RevealHeadline
+                className="mt-6 font-serif text-[2.6rem] leading-[1.04] tracking-[-0.025em] sm:text-6xl xl:whitespace-nowrap xl:text-[3.625rem]"
+                lines={[
+                  "Answers your customers",
+                  "from your own FAQ.",
+                  <em key="hand-off" className="text-copper-on-deep">
+                    The hard ones come to you.
+                  </em>,
+                ]}
+              />
+              <p className={`mt-7 max-w-xl text-lg leading-[1.55] text-on-deep-muted delay-500 ${fadeUp}`}>
+                Relaydesk sits on your website, answers from your FAQ, and links the entry it used. When your FAQ
+                doesn&apos;t cover a question, it opens a ticket for your team.
+              </p>
+              <div className={`mt-9 flex flex-wrap items-center gap-3 delay-[600ms] ${fadeUp}`}>
+                <PrimaryCta onDeep large />
+                <Link
+                  href="/demo"
+                  className={`${PILL} px-7 py-4 text-base shadow-[inset_0_0_0_1px_rgb(243_238_228/0.35)] hover:bg-paper/10`}
+                >
+                  Try the demo
+                </Link>
+              </div>
+              <p className={`mt-5 text-sm text-on-deep-muted delay-700 ${fadeUp}`}>
+                Paste your FAQ, add one line to your site. No call with sales.
+              </p>
+            </Reveal>
+            <HeroChat />
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 pb-20">
-          <Reveal className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+        <section className={`${PAGE} pb-24 pt-24 sm:pt-28`}>
+          <InboxSwitch />
+          <Reveal className="mt-24 grid gap-10 border-t border-line pt-10 sm:grid-cols-3 sm:gap-12">
             {PROMISES.map((p, i) => (
-              <div
-                key={p.title}
-                style={{ transitionDelay: `${i * 100}ms` }}
-                className={`bg-card p-6 ${fadeUp}`}
-              >
-                <span className="text-xs font-medium tabular-nums text-copper">0{i + 1}</span>
-                <h3 className="mt-3 font-serif text-xl tracking-tight">{p.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{p.body}</p>
+              <div key={p.title} style={{ transitionDelay: `${i * 100}ms` }} className={fadeUp}>
+                <h3 className="font-serif text-2xl tracking-tight">{p.title}</h3>
+                <p className="mt-2.5 text-sm leading-[1.65] text-muted">{p.body}</p>
               </div>
             ))}
           </Reveal>
         </section>
 
-        <section id="how" className="scroll-mt-14 border-t border-line">
-          <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">How it works</p>
-              <h2 className="mt-3 max-w-sm font-serif text-3xl tracking-tight sm:text-4xl">
-                Set up in three steps.
-              </h2>
-              <div className="mt-8">
-                <PrimaryCta />
+        <section id="how" className="scroll-mt-[4.5rem] bg-card">
+          <div className={`${PAGE} py-24 sm:py-28`}>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className={eyebrow}>How it works</p>
+                <h2 className="mt-3 font-serif text-4xl leading-[1.05] tracking-[-0.02em] sm:text-[2.75rem]">
+                  Set up in three steps.
+                </h2>
               </div>
+              <PrimaryCta />
             </div>
             <Reveal>
-              <ol className="divide-y divide-line border-y border-line">
+              <ol className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
                 {STEPS.map((step, i) => (
-                  <li
-                    key={step.title}
-                    style={{ transitionDelay: `${i * 120}ms` }}
-                    className={`grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 py-7 ${fadeUp}`}
-                  >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest text-sm tabular-nums text-paper">
+                  <li key={step.title} style={{ transitionDelay: `${i * 120}ms` }} className={fadeUp}>
+                    <StepArt step={i} />
+                    <span className="mt-6 flex h-7 w-7 items-center justify-center rounded-full bg-forest text-sm font-medium tabular-nums text-paper">
                       {i + 1}
                     </span>
-                    <div>
-                      <h3 className="font-serif text-2xl">{step.title}</h3>
-                      <p className="mt-1.5 max-w-md text-sm leading-6 text-muted">{step.body}</p>
-                    </div>
+                    <h3 className="mt-3.5 font-serif text-2xl tracking-tight">{step.title}</h3>
+                    <p className="mt-2 text-sm leading-[1.6] text-muted">{step.body}</p>
                   </li>
                 ))}
               </ol>
@@ -188,23 +184,28 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="border-t border-line bg-card">
-          <div className="mx-auto max-w-6xl px-6 py-16">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">How it&apos;s tested</p>
-            <h2 className="mt-3 max-w-xl font-serif text-2xl tracking-tight">
-              We check it against customer questions before every update.
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-              The test questions come with the right answers written down, so we can see when it gets one wrong. Each
-              number links to its test if you or your developer want to check it.
-            </p>
-            <ul className="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        <section data-surface="dark" className="bg-deep text-paper">
+          <div className={`${PAGE} py-24 sm:py-28`}>
+            <p className="text-sm text-on-deep-muted">How it&apos;s tested</p>
+            <div className="mt-3 grid items-end gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-[4.5rem]">
+              <h2 className="font-serif text-4xl leading-[1.08] tracking-[-0.02em] sm:text-[2.75rem]">
+                We check it against customer questions before every update.
+              </h2>
+              <p className="leading-[1.65] text-on-deep-muted">
+                The test questions come with the right answers written down, so we can see when it gets one wrong.
+                Each number links to its test if you or your developer want to check it.
+              </p>
+            </div>
+            <ul className="mt-16 grid gap-10 border-t border-line-on-deep pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {UNDER_THE_HOOD.map((item) => (
-                <li key={item.stat} className="bg-paper">
-                  <a href={item.href} className="group block h-full p-5 transition-colors hover:bg-card">
-                    <span className="font-serif text-2xl tabular-nums">{item.stat}</span>
-                    <span className="mt-1.5 block text-[13px] leading-5 text-muted group-hover:text-ink">
-                      {item.label}
+                <li key={item.label}>
+                  <a href={item.href} className="group flex flex-col gap-2.5">
+                    <span className="whitespace-nowrap font-serif text-6xl leading-none tracking-[-0.02em] tabular-nums">
+                      {item.stat}
+                    </span>
+                    <span className="max-w-[15rem] text-sm leading-normal text-on-deep-muted">{item.label}</span>
+                    <span className="mt-1 text-xs font-medium underline underline-offset-[3px] group-hover:text-copper-on-deep">
+                      {item.link} <span aria-hidden>↗</span>
                     </span>
                   </a>
                 </li>
@@ -213,29 +214,32 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="contact" className="scroll-mt-14 border-t border-line">
-          <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+        <section id="contact" className="scroll-mt-[4.5rem]">
+          <div className={`${PAGE} grid gap-10 py-24 sm:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-[4.5rem]`}>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">Get in touch</p>
-              <h2 className="mt-3 max-w-sm font-serif text-3xl tracking-tight sm:text-4xl">
-                Run it on your questions for free.
+              <p className={eyebrow}>Get in touch</p>
+              <h2 className="mt-3 font-serif text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
+                Run it on your questions <em>for free.</em>
               </h2>
             </div>
-            <div>
-              <p className="max-w-lg leading-7 text-muted">
-                Relaydesk is looking for its first few pilots: a dental or medical clinic with a receptionist, a Facebook or
-                Instagram brand with one to three people on chat, or a salon, repair shop, or tutoring centre. The pilot
-                is free. In return, the conversations it handles, with customer details removed, become test questions every
-                change has to pass before it ships.
+            <div className="lg:pt-9">
+              <p className="text-lg leading-[1.6]">
+                Relaydesk is looking for its first few pilots: a dental or medical clinic with a receptionist, a
+                Facebook or Instagram brand with one to three people on chat, or a salon, repair shop, or tutoring
+                centre.
               </p>
-              <p className="mt-4 max-w-lg leading-7 text-muted">
-                Send the questions your customers ask most and a link to your page, and you&apos;ll get a working help desk
-                on them within the week.
+              <p className="mt-5 leading-[1.7] text-muted">
+                The pilot is free. In return, the conversations it handles, with customer details removed, become
+                test questions every change has to pass before it ships.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <p className="mt-4 leading-[1.7] text-muted">
+                Send the questions your customers ask most and a link to your page, and you&apos;ll get a working help
+                desk on them within the week.
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-4">
                 <a
                   href={`mailto:${CONTACT_EMAIL}?subject=Relaydesk%20pilot`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-3 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.97]"
+                  className={`${PILL} bg-forest px-7 py-4 text-base text-paper hover:bg-forest-2`}
                 >
                   Email about a pilot
                 </a>
@@ -246,10 +250,10 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line py-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <footer className={`${PAGE} pb-12`}>
+        <div className="flex flex-col gap-6 border-t border-line pt-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <Brand />
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-7 gap-y-2">
             <Link href="/demo" className="transition-colors hover:text-ink">
               Try the demo
             </Link>

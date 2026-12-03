@@ -8,14 +8,10 @@ export function Logo({ className = "" }: { className?: string }) {
 }
 
 export function StatusPill({ status }: { status: string }) {
-  const tone =
-    status === "open"
-      ? "bg-forest/10 text-forest"
-      : status === "waiting"
-        ? "bg-copper/10 text-copper"
-        : "bg-line text-muted";
+  // Neutral on purpose: copper is kept for tickets that need a person.
+  const tone = status === "closed" ? "bg-panel text-muted" : "bg-panel text-ink";
   return (
-    <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium capitalize ${tone}`}>
+    <span className={`rounded-full px-2 py-1 text-xs font-medium capitalize leading-none ${tone}`}>
       {status}
     </span>
   );
@@ -23,15 +19,8 @@ export function StatusPill({ status }: { status: string }) {
 
 export function Initials({ email }: { email: string }) {
   const letter = (email.trim()[0] ?? "?").toUpperCase();
-  const palette = [
-    "bg-forest text-paper",
-    "bg-copper text-paper",
-    "bg-[#3d4f46] text-paper",
-    "bg-[#5c4a32] text-paper",
-  ];
-  const tone = palette[letter.charCodeAt(0) % palette.length];
   return (
-    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs ${tone}`}>
+    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-panel text-sm font-medium text-ink">
       {letter}
     </span>
   );

@@ -9,6 +9,15 @@
   --copper: #b4532a;
   --line: #ddd4c4;
   --card: #fbf8f2;
+  /* The dark bands (landing hero and proof, inbox rail) and what sits on them. */
+  --deep: #163428;
+  --on-deep-muted: #a9b8ad;
+  --copper-on-deep: #eaa27a;
+  --line-on-deep: #2f5142;
+  /* Tints: sunken areas, a row that needs a person, a row the bot handled. */
+  --panel: #e9e2d4;
+  --copper-soft: #f7e7dc;
+  --forest-soft: #e1e8df;
   --admin: #121613;
   --admin-panel: #1a1f1c;
   --admin-line: #2c342f;
@@ -23,6 +32,13 @@
   --color-copper: var(--copper);
   --color-line: var(--line);
   --color-card: var(--card);
+  --color-deep: var(--deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-copper-on-deep: var(--copper-on-deep);
+  --color-line-on-deep: var(--line-on-deep);
+  --color-panel: var(--panel);
+  --color-copper-soft: var(--copper-soft);
+  --color-forest-soft: var(--forest-soft);
   --font-sans: var(--font-outfit);
   --font-serif: var(--font-newsreader);
 }
@@ -65,14 +81,16 @@ body {
   color: var(--ink);
 }
 
+/* text-wrap-style, not the text-wrap shorthand: the shorthand also resets
+   text-wrap-mode, which silently undoes `truncate` and `whitespace-nowrap`. */
 h1,
 h2,
 h3 {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 /* Keyboard focus everywhere; inputs keep their own ring. */

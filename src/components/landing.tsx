@@ -121,35 +121,36 @@ export function HeroChat() {
   }, [seen]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="flex flex-col">
       <p className="sr-only">{TRANSCRIPT}</p>
+      {/* On the customer's side: the widget on the business's website. */}
       <div
         aria-hidden
-        className="flex min-h-[22rem] flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-float"
+        className="flex min-h-[26.5rem] w-full max-w-[372px] flex-col gap-2.5 self-end rounded-3xl bg-paper p-[18px] text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]"
       >
-        <div className="flex items-center gap-2 border-b border-line pb-2.5 text-xs text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#3c9a6e]" />
-          Luma Dental · usually answers instantly
+        <div className="flex items-center gap-2 border-b border-line pb-3 text-xs text-muted">
+          <span className="h-[7px] w-[7px] rounded-full bg-[#3c9a6e]" />
+          <b className="font-semibold text-ink">Luma Dental</b> usually answers instantly
         </div>
         {CHAT.slice(0, shown).map((line, i) => (
           <div
             key={i}
-            className={`max-w-[86%] animate-rise rounded-2xl px-3 py-2 text-[13px] leading-snug ${
+            className={`max-w-[86%] animate-rise px-3.5 py-2.5 text-sm leading-[1.45] ${
               line.from === "customer"
-                ? "self-end rounded-br-sm bg-forest text-paper"
-                : "self-start rounded-bl-sm border border-line bg-white"
+                ? "self-end rounded-[18px] rounded-br-[5px] bg-forest text-paper"
+                : "self-start rounded-[18px] rounded-bl-[5px] bg-card shadow-[inset_0_0_0_1px_var(--line)]"
             }`}
           >
             {line.text}
             {line.source && (
-              <span className="mt-1.5 block text-[11.5px] text-forest-2 underline underline-offset-2">
+              <span className="mt-2 block border-t border-line pt-2 text-xs font-medium text-forest">
                 {line.source}
               </span>
             )}
           </div>
         ))}
         {typing && (
-          <div className="flex gap-1 self-start rounded-2xl border border-line bg-white px-3 py-2.5">
+          <div className="flex gap-1 self-start rounded-[18px] bg-card px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--line)]">
             {[0, 150, 300].map((d) => (
               <span
                 key={d}
@@ -159,17 +160,43 @@ export function HeroChat() {
             ))}
           </div>
         )}
-        <div
-          className={`mt-auto flex items-center gap-3 rounded-xl bg-ink px-3.5 py-3 text-[12.5px] text-paper transition duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] ${
-            ticket ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-          }`}
-        >
-          <span className="shrink-0 rounded-full bg-copper px-2 py-0.5 text-[11px] font-medium">New ticket</span>
-          <span>
-            Group discount for 5
-            <small className="block text-[11.5px] text-[#b9b2a5]">In your inbox · customer email attached</small>
+      </div>
+      {/* The relay: the unanswered question crosses to the staff side as a ticket. */}
+      <svg
+        aria-hidden
+        viewBox="0 0 120 80"
+        fill="none"
+        className={`ml-[32%] h-20 w-[120px] transition-opacity duration-500 ${ticket ? "opacity-100" : "opacity-0"}`}
+      >
+        <path
+          d="M112 2C112 44 40 20 22 70"
+          stroke="var(--copper-on-deep)"
+          strokeWidth="2"
+          strokeDasharray="2 7"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 60 21 73 33 64"
+          stroke="var(--copper-on-deep)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div
+        aria-hidden
+        className={`w-full max-w-[316px] self-start rounded-2xl bg-card p-[18px] text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)] transition duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] ${
+          ticket ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <span className="rounded-full bg-copper px-2.5 py-1 text-xs font-medium leading-none text-paper">
+            New ticket
           </span>
+          <span className="text-xs text-muted">In your inbox · just now</span>
         </div>
+        <p className="mt-3 font-serif text-2xl leading-[1.15] tracking-tight">Group discount for 5</p>
+        <p className="mt-1.5 text-sm leading-[1.45] text-muted">Customer email and the whole conversation attached.</p>
       </div>
     </div>
   );
@@ -208,71 +235,166 @@ export function InboxSwitch() {
   }, [count, target]);
 
   return (
-    <div ref={ref}>
-      <h2 className="font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-        <span className="text-copper">{INBOX.length}</span> new messages since lunch.
-        <br />
-        Only <span className="text-forest">{NEEDS_YOU}</span> need you.
-      </h2>
-      <p className="mt-4 max-w-lg leading-7 text-muted">
-        Most of what customers ask is already in your FAQ. Relaydesk answers those on your website and leaves you
-        the questions that need a person.
-      </p>
-      <div role="group" aria-label="Compare" className="relative mt-6 inline-flex rounded-full bg-[#e9e2d4] p-1 text-sm">
-        <span
-          aria-hidden
-          className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-sm transition-transform duration-300 ${EASE} ${
-            on ? "translate-x-full" : ""
-          }`}
-        />
-        {[false, true].map((value) => (
-          <button
-            key={String(value)}
-            type="button"
-            aria-pressed={on === value}
-            onClick={() => setOn(value)}
-            className={`relative w-40 rounded-full py-1.5 font-medium transition-colors ${
-              on === value ? "text-ink" : "text-muted hover:text-ink"
+    <div ref={ref} className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-[4.5rem]">
+      <div>
+        <h2 className="font-serif text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
+          {INBOX.length} new messages since lunch. Only <span className="text-copper">{NEEDS_YOU}</span> need you.
+        </h2>
+        <p className="mt-6 max-w-md text-lg leading-[1.55] text-muted">
+          Most of what customers ask is already in your FAQ. Relaydesk answers those on your website and leaves you
+          the questions that need a person.
+        </p>
+        <div role="group" aria-label="Compare" className="relative mt-8 inline-flex rounded-full bg-panel p-1 text-sm">
+          <span
+            aria-hidden
+            className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-sm transition-transform duration-300 ${EASE} ${
+              on ? "translate-x-full" : ""
             }`}
-          >
-            {value ? "With Relaydesk" : "Without Relaydesk"}
-          </button>
-        ))}
-      </div>
-      <p className="mt-5 text-sm text-muted">
-        Waiting on you: <span className="font-medium tabular-nums text-ink">{count}</span>
-      </p>
-      <ul className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
-        {INBOX.map((m, i) => {
-          const state = !on ? "unread" : m.needsYou ? "you" : "done";
-          return (
-            <li
-              key={m.q}
-              style={{ transitionDelay: on ? `${i * 90}ms` : "0ms" }}
-              className={`grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-[13px] transition-[opacity,background-color] duration-300 ${
-                state === "done" ? "opacity-50" : state === "you" ? "bg-[#f7e7dc]" : ""
+          />
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              aria-pressed={on === value}
+              onClick={() => setOn(value)}
+              className={`relative w-40 rounded-full py-2 font-medium transition-colors ${
+                on === value ? "text-ink" : "text-muted hover:text-ink"
               }`}
             >
-              <span
-                style={{ transitionDelay: on ? `${i * 90}ms` : "0ms" }}
-                className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border-[1.5px] transition-colors duration-300 ${
-                  state === "done" ? "border-forest-2 bg-forest-2" : state === "you" ? "border-copper" : "border-line"
+              {value ? "With Relaydesk" : "Without Relaydesk"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="flex items-baseline justify-between px-1 pb-3 text-sm text-muted">
+          <span>Luma Dental, since lunch</span>
+          <span>
+            Waiting on you: <span className="font-semibold tabular-nums text-ink">{count}</span>
+          </span>
+        </p>
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_24px_48px_-24px_rgb(27_61_49/0.28)]">
+          {INBOX.map((m, i) => {
+            const state = !on ? "unread" : m.needsYou ? "you" : "done";
+            const delay = { transitionDelay: on ? `${i * 90}ms` : "0ms" };
+            return (
+              <li
+                key={m.q}
+                style={delay}
+                className={`grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-3 px-[18px] py-[13px] text-sm transition-colors duration-300 ${
+                  state === "you" ? "bg-copper-soft" : ""
                 }`}
               >
-                {state === "done" && (
-                  <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden>
-                    <path d="M2 6.5l2.5 2.5L10 3" fill="none" stroke="#fff" strokeWidth="2.5" />
-                  </svg>
-                )}
-              </span>
-              <span className="truncate">{m.q}</span>
-              <span className={`text-[11.5px] ${state === "you" ? "font-medium text-copper" : "text-muted"}`}>
-                {state === "unread" ? "Unread" : state === "you" ? "Needs you" : "Answered from FAQ"}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+                <span
+                  style={delay}
+                  className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border-[1.5px] transition-colors duration-300 ${
+                    state === "done" ? "border-[#3c9a6e] bg-[#3c9a6e]" : state === "you" ? "border-copper" : "border-line"
+                  }`}
+                >
+                  {state === "done" && (
+                    <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" aria-hidden>
+                      <path d="M2 6.5l2.5 2.5L10 3" fill="none" stroke="#fff" strokeWidth="2.5" />
+                    </svg>
+                  )}
+                </span>
+                <span
+                  style={delay}
+                  className={`truncate transition-colors duration-300 ${
+                    state === "done" ? "text-muted" : state === "you" ? "font-medium" : ""
+                  }`}
+                >
+                  {m.q}
+                </span>
+                <span className={`text-xs ${state === "you" ? "font-semibold text-copper" : "text-muted"}`}>
+                  {state === "unread" ? "Unread" : state === "you" ? "Needs you" : "Answered from FAQ"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+const ART = "flex h-[200px] items-center justify-center overflow-hidden rounded-2xl bg-panel p-5";
+const ART_SHADOW = "shadow-[0_12px_24px_-12px_rgb(27_61_49/0.3)]";
+
+/** A small picture of each setup step: the FAQ you paste, the script tag, the inbox. */
+export function StepArt({ step }: { step: number }) {
+  if (step === 0) {
+    return (
+      <div aria-hidden className={ART}>
+        <div
+          className={`-mb-9 w-full self-end rounded-[10px] bg-card px-[18px] py-4 font-mono text-xs leading-[1.75] text-muted ${ART_SHADOW}`}
+        >
+          <span className="font-medium text-ink">## Do you accept HMO?</span>
+          <br />
+          Yes. Bring your HMO card and a valid ID.
+          <br />
+          <span className="font-medium text-ink">## Open ba kayo ng Sunday?</span>
+          <br />
+          Open kami 9 am to 3 pm tuwing Linggo.
+          <br />
+          <span className="font-medium text-ink">## Pwede ba GCash?</span>
+        </div>
+      </div>
+    );
+  }
+  if (step === 1) {
+    return (
+      <div aria-hidden className={ART}>
+        <div className="relative h-full w-full">
+          <div className="overflow-hidden whitespace-nowrap rounded-[10px] bg-deep px-4 py-3.5 font-mono text-xs leading-[1.7] text-paper">
+            {'<script src="…/embed.js"'}
+            <br />
+            {'  data-business="luma-dental"'}
+            <br />
+            {"  async></script>"}
+          </div>
+          <span className="absolute bottom-0 right-0 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-forest shadow-[0_12px_24px_-8px_rgb(27_61_49/0.5)]">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
+              <path d="M5 5h11a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7a2 2 0 0 1-2-2V5Z" fill="var(--paper)" />
+            </svg>
+          </span>
+        </div>
+      </div>
+    );
+  }
+  const rows = [
+    { initial: "A", name: "ana.reyes", time: "Just now", preview: "Group discount for 5?", flag: "Needs you" },
+    { initial: "P", name: "paolo.cruz", time: "18m", preview: "Masakit ngipin ko since last week", flag: "Draft ready" },
+  ];
+  return (
+    <div aria-hidden className={ART}>
+      <div className={`-mb-[52px] w-full self-end divide-y divide-line overflow-hidden rounded-[10px] bg-card ${ART_SHADOW}`}>
+        {rows.map((row) => (
+          <div key={row.name} className="flex gap-3 px-4 py-3.5">
+            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-panel text-sm font-medium">
+              {row.initial}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold">{row.name}</span>
+                <span className="text-xs text-muted">{row.time}</span>
+              </p>
+              <p className="mt-0.5 truncate text-sm text-muted">{row.preview}</p>
+              <p className="mt-2 flex items-center gap-2 text-xs">
+                <span className="rounded-full bg-panel px-2 py-1 font-medium leading-none">Open</span>
+                <span
+                  className={`rounded-full px-2 py-1 font-medium leading-none ${
+                    row.flag === "Needs you"
+                      ? "bg-copper-soft text-copper"
+                      : "text-forest shadow-[inset_0_0_0_1px_var(--forest)]"
+                  }`}
+                >
+                  {row.flag}
+                </span>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
