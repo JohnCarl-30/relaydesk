@@ -28,18 +28,18 @@ process.env.RELAYDESK_DB_PATH = join(tmpdir(), `relaydesk-copilot-eval-${process
 const here = dirname(fileURLToPath(import.meta.url));
 
 async function replay(turns: string[]) {
-  const conversation = db.createConversation(DEMO_BUSINESS_ID, null);
+  const conversation = await db.createConversation(DEMO_BUSINESS_ID, null);
   let ticket: db.Ticket | undefined;
   for (const text of turns) {
-    const history = db.listMessages(conversation.id).map(({ role, body }) => ({ role, body }));
-    db.addMessage(conversation.id, "visitor", text);
+    const history = (await db.listMessages(conversation.id)).map(({ role, body }) => ({ role, body }));
+    await db.addMessage(conversation.id, "visitor", text);
     const rag = await answerQuestion(text, { history });
     let reply = rag.answer;
     if (rag.escalated) {
-      ticket ??= db.createTicket(conversation.id, "unassigned@nimbus.demo");
+      ticket ??= await db.createTicket(conversation.id, "unassigned@nimbus.demo");
       reply = `${rag.answer}\n\nTicket ${ticket.id} is in the staff inbox.`;
     }
-    db.addMessage(conversation.id, "assistant", reply, rag.citations.map((c) => c.title));
+    await db.addMessage(conversation.id, "assistant", reply, rag.citations.map((c) => c.title));
   }
   return ticket;
 }
@@ -69,8 +69,8 @@ export async function scoreCopilot(log: (...line: string[]) => void = () => {}):
       continue;
     }
     await runCopilot(DEMO_BUSINESS_ID, ticket.id, "ticket_created");
-    const filed = db.getTicket(DEMO_BUSINESS_ID, ticket.id);
-    const context = readTicket(ticket, db.listMessages(ticket.conversation_id));
+    const filed = await db.getTicket(DEMO_BUSINESS_ID, ticket.id);
+    const context = readTicket(ticket, await db.listMessages(ticket.conversation_id));
     const got: Expect = { reason: context.reason, topic: filed?.topic ?? "", question: context.question };
     const misses = fields.filter((f) => got[f] !== c.expect[f]);
     for (const f of fields) if (!misses.includes(f)) tally[f] += 1;
@@ -89,6 +89,7 @@ async function main() {
   console.log("");
   for (const [field, correct] of Object.entries(score.correct)) console.log(field.padEnd(10), `${correct}/${score.n}`);
   writeFileSync(join(here, "copilot.json"), `${JSON.stringify(score, null, 2)}\n`);
+  await db.closeDb();
 }
 
 // Only when run from a terminal: the test imports scoreCopilot and must not rewrite copilot.json.
