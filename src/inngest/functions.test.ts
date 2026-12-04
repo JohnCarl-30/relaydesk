@@ -37,18 +37,18 @@ beforeEach(() => {
 
 let nextBusiness = 0;
 /** A business with two staff and one open ticket asking `question`. */
-function seed(question = "Do you take Maxicare HMO?", email = "ana@example.ph") {
+async function seed(question = "Do you take Maxicare HMO?", email = "ana@example.ph") {
   const businessId = `luma${++nextBusiness}`;
-  db.createBusiness({ id: businessId, name: "Luma Dental" });
-  db.createStaff({ businessId, email: `front@${businessId}.ph`, name: "Bea", password: "pw-12345678" });
-  db.createStaff({ businessId, email: `dr@${businessId}.ph`, name: "Dr. Cruz", password: "pw-12345678" });
-  const ticket = ask(businessId, question, email);
+  await db.createBusiness({ id: businessId, name: "Luma Dental" });
+  await db.createStaff({ businessId, email: `front@${businessId}.ph`, name: "Bea", password: "pw-12345678" });
+  await db.createStaff({ businessId, email: `dr@${businessId}.ph`, name: "Dr. Cruz", password: "pw-12345678" });
+  const ticket = await ask(businessId, question, email);
   return { businessId, ticket, front: `front@${businessId}.ph`, dr: `dr@${businessId}.ph` };
 }
 
-function ask(businessId: string, question: string, email = "ana@example.ph") {
-  const conversation = db.createConversation(businessId);
-  db.addMessage(conversation.id, "visitor", question);
+async function ask(businessId: string, question: string, email = "ana@example.ph") {
+  const conversation = await db.createConversation(businessId);
+  await db.addMessage(conversation.id, "visitor", question);
   return db.createTicket(conversation.id, email);
 }
 
@@ -86,7 +86,7 @@ const run = (fn: InngestFunction.Like, events?: InngestTestEngine.Options["event
 
 describe("emailStaffNewTicket", () => {
   it("mails every staff member once per ticket", async () => {
-    const { businessId, ticket, front, dr } = seed();
+    const { businessId, ticket, front, dr } = await seed();
     const { result } = await run(emailStaffNewTicket, opened(businessId, ticket.id));
     assert.equal(result, "sent");
     assert.deepEqual(sent.map((m) => [m.to, m.key]), [[[front, dr], `ticket-opened/${ticket.id}`]]);
@@ -94,14 +94,14 @@ describe("emailStaffNewTicket", () => {
   });
 
   it("skips the demo's made-up staff", async () => {
-    const ticket = ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
+    const ticket = await ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
     const { result } = await run(emailStaffNewTicket, opened(DEMO_BUSINESS_ID, ticket.id));
     assert.equal(result, "skipped");
     assert.equal(sent.length, 0);
   });
 
   it("retries a Resend outage but not a rejected request", async () => {
-    const { businessId, ticket } = seed();
+    const { businessId, ticket } = await seed();
     resendStatus = 503;
     const outage = await run(emailStaffNewTicket, opened(businessId, ticket.id));
     assert.equal((outage.error as Error).name, "Error");
@@ -113,7 +113,7 @@ describe("emailStaffNewTicket", () => {
 
 describe("remindUnansweredTicket", () => {
   it("sends nothing when staff reply inside the first 2 hours", async () => {
-    const { businessId, ticket } = seed();
+    const { businessId, ticket } = await seed();
     const { result } = await run(remindUnansweredTicket, opened(businessId, ticket.id), {
       "wait-for-staff-1": replied(businessId, ticket.id, "m1")[0],
     });
@@ -122,8 +122,8 @@ describe("remindUnansweredTicket", () => {
   });
 
   it("nudges the assignee at 2 hours, then everyone at a day", async () => {
-    const { businessId, ticket, front, dr } = seed();
-    db.updateTicket(businessId, ticket.id, { assignee: "Bea" });
+    const { businessId, ticket, front, dr } = await seed();
+    await db.updateTicket(businessId, ticket.id, { assignee: "Bea" });
     const { result } = await run(remindUnansweredTicket, opened(businessId, ticket.id));
     assert.equal(result, "reminded");
     assert.deepEqual(waits, {
@@ -137,16 +137,16 @@ describe("remindUnansweredTicket", () => {
   });
 
   it("trusts the ticket's status over a reply event it never got", async () => {
-    const { businessId, ticket } = seed();
+    const { businessId, ticket } = await seed();
     // What the reply route does. The event was lost, say because Inngest was down.
-    db.updateTicket(businessId, ticket.id, { status: "waiting" });
+    await db.updateTicket(businessId, ticket.id, { status: "waiting" });
     const { result } = await run(remindUnansweredTicket, opened(businessId, ticket.id));
     assert.equal(result, "answered");
     assert.equal(sent.length, 0);
   });
 
   it("does nothing for the demo business", async () => {
-    const ticket = ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
+    const ticket = await ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
     const { result } = await run(remindUnansweredTicket, opened(DEMO_BUSINESS_ID, ticket.id));
     assert.equal(result, "demo");
   });
@@ -154,8 +154,8 @@ describe("remindUnansweredTicket", () => {
 
 describe("emailCustomerReply", () => {
   it("mails the reply to the customer once per message", async () => {
-    const { businessId, ticket } = seed();
-    const reply = db.addMessage(ticket.conversation_id, "agent", "Yes, we take Maxicare.");
+    const { businessId, ticket } = await seed();
+    const reply = await db.addMessage(ticket.conversation_id, "agent", "Yes, we take Maxicare.");
     const { result } = await run(emailCustomerReply, replied(businessId, ticket.id, reply.id));
     assert.equal(result, "sent");
     assert.deepEqual(sent.map((m) => [m.to, m.key]), [[["ana@example.ph"], `staff-reply/${reply.id}`]]);
@@ -163,8 +163,8 @@ describe("emailCustomerReply", () => {
   });
 
   it("skips a customer who left no email", async () => {
-    const { businessId, ticket } = seed("Any HMO?", PENDING_TICKET_EMAIL);
-    const reply = db.addMessage(ticket.conversation_id, "agent", "Yes.");
+    const { businessId, ticket } = await seed("Any HMO?", PENDING_TICKET_EMAIL);
+    const reply = await db.addMessage(ticket.conversation_id, "agent", "Yes.");
     const { result } = await run(emailCustomerReply, replied(businessId, ticket.id, reply.id));
     assert.equal(result, "skipped");
     assert.equal(sent.length, 0);
@@ -176,39 +176,39 @@ describe("closeQuietTicket", () => {
     run(closeQuietTicket, replied(businessId, ticketId, "m1"), { "wait-for-customer": customerWrote });
 
   it("is off until RELAYDESK_AUTO_CLOSE_DAYS is set", async () => {
-    const { businessId, ticket } = seed();
-    db.updateTicket(businessId, ticket.id, { status: "waiting" });
+    const { businessId, ticket } = await seed();
+    await db.updateTicket(businessId, ticket.id, { status: "waiting" });
     assert.equal((await quiet(businessId, ticket.id)).result, "off");
-    assert.equal(db.getTicket(businessId, ticket.id)?.status, "waiting");
+    assert.equal((await db.getTicket(businessId, ticket.id))?.status, "waiting");
   });
 
   it("closes a ticket the customer left waiting", async () => {
     process.env.RELAYDESK_AUTO_CLOSE_DAYS = "7";
-    const { businessId, ticket } = seed();
-    db.updateTicket(businessId, ticket.id, { status: "waiting" });
+    const { businessId, ticket } = await seed();
+    await db.updateTicket(businessId, ticket.id, { status: "waiting" });
     assert.equal((await quiet(businessId, ticket.id)).result, "closed");
     assert.equal(waits["wait-for-customer"].timeout, "7d");
-    assert.equal(db.getTicket(businessId, ticket.id)?.status, "closed");
+    assert.equal((await db.getTicket(businessId, ticket.id))?.status, "closed");
   });
 
   it("leaves it alone when the customer wrote, or staff reopened it", async () => {
     process.env.RELAYDESK_AUTO_CLOSE_DAYS = "7";
-    const { businessId, ticket } = seed();
-    db.updateTicket(businessId, ticket.id, { status: "waiting" });
+    const { businessId, ticket } = await seed();
+    await db.updateTicket(businessId, ticket.id, { status: "waiting" });
     assert.equal((await quiet(businessId, ticket.id, opened(businessId, ticket.id)[0])).result, "customer wrote");
-    db.updateTicket(businessId, ticket.id, { status: "open" });
+    await db.updateTicket(businessId, ticket.id, { status: "open" });
     assert.equal((await quiet(businessId, ticket.id)).result, "skipped");
-    assert.equal(db.getTicket(businessId, ticket.id)?.status, "open");
+    assert.equal((await db.getTicket(businessId, ticket.id))?.status, "open");
   });
 });
 
 describe("weeklyGapReport", () => {
   it("mails each business its repeated questions, and never the demo", async () => {
-    const { businessId, front, dr } = seed("Do you take Maxicare HMO?");
-    ask(businessId, "Is Intellicare HMO accepted?");
-    ask(businessId, "Are you open on Sundays?");
-    ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
-    ask(DEMO_BUSINESS_ID, "Which laptops do you sell?");
+    const { businessId, front, dr } = await seed("Do you take Maxicare HMO?");
+    await ask(businessId, "Is Intellicare HMO accepted?");
+    await ask(businessId, "Are you open on Sundays?");
+    await ask(DEMO_BUSINESS_ID, "Do you sell laptops?");
+    await ask(DEMO_BUSINESS_ID, "Which laptops do you sell?");
 
     const { result } = await run(weeklyGapReport);
     // Every business seeded above had a ticket this week; the demo isn't counted.

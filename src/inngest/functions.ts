@@ -11,7 +11,7 @@ import { customerWrote, staffReplied, ticketClosed, ticketOpened } from "./event
 
 /*
  * What happens to a ticket after the bot opens it. Each function replaces a fire-once `after()` call
- * or adds something that had no home before (reminders, auto-close). Steps re-read SQLite for
+ * or adds something that had no home before (reminders, auto-close). Steps re-read the database for
  * anything a person wrote; events.ts says why.
  *
  *   ticket.opened ────────┬─► email-staff-new-ticket
@@ -47,8 +47,8 @@ async function sendEmail(request: ResendRequest, idempotencyKey: string): Promis
   throw new Error(`resend ${res.status}`);
 }
 
-function businessName(businessId: string): string {
-  return getBusiness(businessId)?.name ?? businessId;
+async function businessName(businessId: string): Promise<string> {
+  return (await getBusiness(businessId))?.name ?? businessId;
 }
 
 /** Was notifyNewTicket in the chat route's after(). Now retried, and sent at most once per ticket. */
@@ -58,13 +58,13 @@ export const emailStaffNewTicket = inngest.createFunction(
     step.run("send", async () => {
       const { businessId, ticketId, origin } = event.data;
       const config = resendConfig();
-      const ticket = getTicket(businessId, ticketId);
+      const ticket = await getTicket(businessId, ticketId);
       // notifyNewTicket's skips: no Resend key, the demo's made-up staff, nobody on the team.
       if (!config || !ticket || businessId === DEMO_BUSINESS_ID) return "skipped";
-      const staffEmails = listStaff(businessId).map((s) => s.email);
+      const staffEmails = (await listStaff(businessId)).map((s) => s.email);
       if (!staffEmails.length) return "skipped";
       return sendEmail(
-        newTicketRequest(config, { businessName: businessName(businessId), ticket, staffEmails, origin }),
+        newTicketRequest(config, { businessName: await businessName(businessId), ticket, staffEmails, origin }),
         `ticket-opened/${ticketId}`,
       );
     }),
@@ -114,23 +114,23 @@ export const remindUnansweredTicket = inngest.createFunction(
       });
       if (reply) return "answered";
 
-      // Events wake this up; SQLite decides. A reply saved before the wait started, or while Inngest
+      // Events wake this up; the database decides. A reply saved before the wait started, or while Inngest
       // was down, never arrives here as an event, but it did set the ticket to waiting.
-      const unanswered = await step.run(`check-${round}`, () => getTicket(businessId, ticketId)?.status === "open");
+      const unanswered = await step.run(`check-${round}`, async () => (await getTicket(businessId, ticketId))?.status === "open");
       if (!unanswered) return "answered";
 
       await step.run(`remind-${round}`, async () => {
         const config = resendConfig();
-        const ticket = getTicket(businessId, ticketId);
+        const ticket = await getTicket(businessId, ticketId);
         if (!config || !ticket) return "skipped";
-        const staff = listStaff(businessId);
+        const staff = await listStaff(businessId);
         // The first nudge goes to whoever has the ticket; the second, or an unassigned ticket, to everyone.
         const assignee = round === 1 && ticket.assignee ? staff.find((s) => s.name === ticket.assignee) : undefined;
         const staffEmails = assignee ? [assignee.email] : staff.map((s) => s.email);
         if (!staffEmails.length) return "skipped";
         return sendEmail(
           reminderRequest(config, {
-            businessName: businessName(businessId),
+            businessName: await businessName(businessId),
             ticket,
             staffEmails,
             origin,
@@ -151,15 +151,15 @@ export const emailCustomerReply = inngest.createFunction(
     step.run("send", async () => {
       const { businessId, ticketId, messageId } = event.data;
       const config = resendConfig();
-      const ticket = getTicket(businessId, ticketId);
+      const ticket = await getTicket(businessId, ticketId);
       // notifyCustomerReply's skips: no Resend key, demo tickets, no address left in the widget.
       if (!config || !ticket || businessId === DEMO_BUSINESS_ID || ticket.email === PENDING_TICKET_EMAIL) {
         return "skipped";
       }
-      const message = getMessage(ticket.conversation_id, messageId);
+      const message = await getMessage(ticket.conversation_id, messageId);
       if (!message) return "skipped";
       return sendEmail(
-        replyRequest(config, { businessName: businessName(businessId), ticket, body: message.body }),
+        replyRequest(config, { businessName: await businessName(businessId), ticket, body: message.body }),
         `staff-reply/${messageId}`,
       );
     }),
@@ -186,10 +186,10 @@ export const closeQuietTicket = inngest.createFunction(
       timeout: `${days}d`,
     });
     if (wrote) return "customer wrote";
-    return step.run("close", () => {
+    return step.run("close", async () => {
       // Only if it's still waiting on the customer: staff may have reopened or closed it since.
-      if (getTicket(businessId, ticketId)?.status !== "waiting") return "skipped";
-      updateTicket(businessId, ticketId, { status: "closed" });
+      if ((await getTicket(businessId, ticketId))?.status !== "waiting") return "skipped";
+      await updateTicket(businessId, ticketId, { status: "closed" });
       return "closed";
     });
   },
@@ -206,9 +206,9 @@ export const weeklyGapReport = inngest.createFunction(
   async ({ step }) => {
     // In a step so a retry reuses the same week, and with it the same idempotency keys.
     const since = await step.run("since", () => new Date(Date.now() - WEEK_MS).toISOString());
-    const businessIds = await step.run("businesses", () =>
+    const businessIds = await step.run("businesses", async () =>
       // The demo's staff addresses are made up, so there's nobody to tell.
-      [...new Set(ticketsCreatedSince(since).map((t) => t.business_id))].filter((id) => id !== DEMO_BUSINESS_ID),
+      [...new Set((await ticketsCreatedSince(since)).map((t) => t.business_id))].filter((id) => id !== DEMO_BUSINESS_ID),
     );
     for (const businessId of businessIds) {
       // One step per business, so one failing send retries alone. It returns only an outcome: the
@@ -216,12 +216,12 @@ export const weeklyGapReport = inngest.createFunction(
       await step.run(`report-${businessId}`, async () => {
         const config = resendConfig();
         if (!config) return "skipped";
-        const name = businessName(businessId);
-        const questions = ticketsCreatedSince(since)
+        const name = await businessName(businessId);
+        const questions = (await ticketsCreatedSince(since))
           .filter((t) => t.business_id === businessId)
           .map((t) => t.preview);
         const groups = gapGroups(questions, tokenize(name));
-        const staffEmails = listStaff(businessId).map((s) => s.email);
+        const staffEmails = (await listStaff(businessId)).map((s) => s.email);
         if (!groups.length || !staffEmails.length) return "nothing to report";
         return sendEmail(
           gapReportRequest(config, {

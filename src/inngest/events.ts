@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /*
  * Events carry ids, never what anyone wrote. Inngest keeps event payloads and step results in its own
- * run history, so names, emails and messages stay in SQLite and each step reads them there: the same
+ * run history, so names, emails and messages stay in the database and each step reads them there: the same
  * line the Langfuse spans hold with redaction.
  */
 const TicketRef = z.object({ businessId: z.string(), ticketId: z.string() });
