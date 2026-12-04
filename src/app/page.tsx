@@ -42,7 +42,7 @@ const UNDER_THE_HOOD = [
   { stat: "55 of 60", label: "test questions where it found the FAQ entry with the answer", href: `${REPO}/blob/main/eval/README.md` },
   { stat: "0", label: "tickets opened for questions the FAQ already answered, in 23 tests", href: `${REPO}/blob/main/eval/escalation.md` },
   { stat: "Every update", label: "has to pass these tests before it reaches your site", href: `${REPO}/blob/main/.github/workflows/experiments.yml` },
-  { stat: "Daily", label: "backups of your tickets and conversations, and the restore is tested", href: `${REPO}/blob/main/RUNBOOK.md` },
+  { stat: "Postgres", label: "keeps your tickets and conversations, and can be restored to an earlier point in time", href: `${REPO}/blob/main/RUNBOOK.md#restore` },
 ];
 
 function PrimaryCta() {
