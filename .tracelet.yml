@@ -1,0 +1,20 @@
+# Rules tracelet checks each agent session against. They mirror AGENTS.md.
+# `tracelet rules` lists them; `tracelet run`, `show` and `tui` report broken ones.
+rules:
+  - name: gate-lowered
+    paths: [eval/suite.ts]
+    lowered: '(?:min:|ATTACK_THRESHOLD =)\s*([0-9.]+)'
+    message: Don't lower a threshold to make a change pass.
+
+  - name: help-article-edited
+    paths: [src/lib/articles.ts, "templates/*.json"]
+    message: Don't edit a help article to make an eval pass. Questions phrased differently from the article are the point of the hard rows.
+
+  - name: both-help-centers
+    paths: [src/lib/rag.ts, src/lib/escalate.ts, src/lib/graph.ts, src/lib/tokenize.ts]
+    unless_ran: 'npm test'
+    message: Retrieval and escalation changes must pass both help centers, Nimbus and the accounting template. A fix for one has broken the other before.
+
+  - name: eval-labels
+    paths: ["eval/*.csv"]
+    message: The CSVs are the source of truth for the Langfuse datasets. Sync them with eval/upload-datasets.ts after editing.
