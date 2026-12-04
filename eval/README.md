@@ -2,7 +2,7 @@
 
 `golden.csv` is 70 Nimbus questions ([reasons.md](reasons.md)). Rows 51–70 are phrased the way customers ask, so the scores below have room to fall. Everything here is keyless and runs locally. CI runs only the unit and browser tests.
 
-Until 2026-09-29, CI also scored a `POST /api/eval` endpoint with [rag-eval-harness](https://github.com/JohnCarl-30/rag-eval-harness) against a committed baseline. The gate, the endpoint, and the baseline were removed. The "lexical means" tables below are dated snapshots from it.
+Until 2026-09-29, CI also scored a `POST /api/eval` endpoint with [rag-eval-harness](https://github.com/dyeyyyccc/rag-eval-harness) against a committed baseline. The gate, the endpoint, and the baseline were removed. The "lexical means" tables below are dated snapshots from it.
 
 ## Langfuse datasets
 
@@ -84,7 +84,7 @@ npx --yes tsx eval/run-experiments.ts --run-name baseline   # the run name defau
 
 ## Model comparison
 
-Which model answers the widget ([#14](https://github.com/JohnCarl-30/relaydesk/issues/14)). Every run uses the same judge and dataset versions, so the scores compare:
+Which model answers the widget ([#14](https://github.com/dyeyyyccc/relaydesk/issues/14)). Every run uses the same judge and dataset versions, so the scores compare:
 
 - **Judge:** `RELAYDESK_JUDGE_MODEL=gpt-4.1`, on the OpenAI key. It isn't one of the candidates, so no run is graded by itself.
 - **Datasets:** `relaydesk-golden` (70 items), `relaydesk-escalation` (23), `relaydesk-intent` (40), unchanged at Langfuse version `2026-11-05T06:11:50.234Z`.
@@ -101,7 +101,7 @@ npx --yes tsx eval/run-costs.ts gpt-4o-mini 2026-11-05T06:00:00Z
 
 - **Escalation with the model** catches all 11 rows that should escalate; keyless catches 7. The near-miss rows (refund, BigQuery, EU data, Scale price) now escalate, because the model says it has no answer.
 - **The one false positive** is the Spanish row "¿Los datos de eventos cruzan workspaces de Nimbus?". Since #68 ("answer in English unless the question is in Tagalog or Taglish"), the model sometimes says it has no answer: 1 of 5 tries, against 0 of 5 before #68, which answered in Spanish every time. That puts `escalation_precision` under its 1.0 threshold on the model path. CI runs escalation keyless, so the gate doesn't see it.
-- **Faithfulness** has its first score: 0.9722 over the 54 answers that cite an article. Its threshold stays at 0.8 until a CI run sets it ([#59](https://github.com/JohnCarl-30/relaydesk/issues/59)).
+- **Faithfulness** has its first score: 0.9722 over the 54 answers that cite an article. Its threshold stays at 0.8 until a CI run sets it ([#59](https://github.com/dyeyyyccc/relaydesk/issues/59)).
 
 ## Retrieval
 

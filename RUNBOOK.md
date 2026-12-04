@@ -159,7 +159,7 @@ Dokploy runs this `docker-compose.yml` from `main` and gets the certificate itse
    echo '/swapfile none swap sw 0 0' >> /etc/fstab
    ```
 2. **Dokploy:** as root, `curl -sSL https://dokploy.com/install.sh | sh`. It needs ports 80, 443 and 3000 free. Open `http://<vps-ip>:3000` and create the admin account.
-3. **App:** new project → **Compose**, provider GitHub, repo `JohnCarl-30/relaydesk`, branch `main`, compose path `./docker-compose.yml`. Turn on **Autodeploy** so a merge to `main` deploys.
+3. **App:** new project → **Compose**, provider GitHub, repo `dyeyyyccc/relaydesk`, branch `main`, compose path `./docker-compose.yml`. Turn on **Autodeploy** so a merge to `main` deploys.
 4. **Environment tab:** the values from [First deploy](#first-deploy) step 2, plus:
    - `RELAYDESK_PUBLIC_URL=https://relaydesk.dyeyc.dev` (or whatever domain you use)
    - `RELAYDESK_PORT=3100`: Dokploy's dashboard holds host port 3000.
