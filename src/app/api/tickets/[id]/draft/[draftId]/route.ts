@@ -1,5 +1,7 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
+import { emitTicketEvent } from "@/inngest/emit";
+import { staffReplied } from "@/inngest/events";
 import { readBody } from "@/lib/api";
 import { currentStaff } from "@/lib/auth";
 import { decideDraft, getBusiness, getDraft, sendDraft } from "@/lib/db";
@@ -40,10 +42,14 @@ export async function POST(
   if (body.action === "send") {
     const finalBody = body.body?.trim() || draft.body;
     // Of two clicks that both read "pending" above, only one sends.
-    const ticket = await sendDraft(staff.business_id, draft, finalBody, staff.name);
-    if (!ticket) return NextResponse.json({ error: "draft is already decided" }, { status: 409 });
+    const sent = await sendDraft(staff.business_id, draft, finalBody, staff.name);
+    if (!sent) return NextResponse.json({ error: "draft is already decided" }, { status: 409 });
+    const { ticket, messageId } = sent;
     const businessName = (await getBusiness(staff.business_id))?.name ?? staff.business_id;
-    after(() => notifyCustomerReply({ businessId: staff.business_id, businessName, ticket, body: finalBody }));
+    emitTicketEvent(
+      () => staffReplied.create({ businessId: staff.business_id, ticketId: ticket.id, messageId }),
+      () => notifyCustomerReply({ businessId: staff.business_id, businessName, ticket, body: finalBody }),
+    );
     return NextResponse.json({ ticket });
   }
   const reason = REJECT_REASONS.find((r) => r === body.reason) ?? "other";

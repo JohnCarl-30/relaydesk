@@ -1,5 +1,7 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
+import { emitTicketEvent } from "@/inngest/emit";
+import { customerWrote, ticketOpened } from "@/inngest/events";
 import { chatRateLimited, Email, readBody } from "@/lib/api";
 import {
   addMessage,
@@ -104,7 +106,13 @@ export async function POST(request: Request) {
   // The customer wrote again, so their ticket goes back to open and to the top of the inbox. Before the
   // model runs, so a staff reply or close made while it thinks isn't overwritten afterwards.
   const existing = await getTicketByConversation(conversationId);
-  if (existing) await updateTicket(businessId, existing.id, { status: "open" });
+  if (existing) {
+    await updateTicket(businessId, existing.id, { status: "open" });
+    // It needs a reply again, which starts the reminder clock unless one is already running.
+    emitTicketEvent(async () =>
+      customerWrote.create({ businessId, ticketId: existing.id, origin: await publicOrigin() }),
+    );
+  }
   const rag = await answerQuestion(text, {
     history,
     sessionId: conversationId,
@@ -121,15 +129,19 @@ export async function POST(request: Request) {
         ticketEmail(body.email, conversation?.visitor_email ?? null),
       );
       ticket = created;
-      // Draft after the response is sent, so the visitor never waits on it.
-      after(async () => {
-        const origin = await publicOrigin();
-        // Side by side: a slow or failing email must not hold up or skip the draft.
-        await Promise.allSettled([
-          notifyNewTicket({ businessId, businessName: center.name, ticket: created, origin }),
-          runCopilot(businessId, created.id, "ticket_created"),
-        ]);
-      });
+      // After the response is sent, so the visitor never waits on it. With Inngest the email and the
+      // draft retry, and the reminder clock starts (src/inngest/functions.ts).
+      emitTicketEvent(
+        async () => ticketOpened.create({ businessId, ticketId: created.id, origin: await publicOrigin() }),
+        async () => {
+          const origin = await publicOrigin();
+          // Side by side: a slow or failing email must not hold up or skip the draft.
+          await Promise.allSettled([
+            notifyNewTicket({ businessId, businessName: center.name, ticket: created, origin }),
+            runCopilot(businessId, created.id, "ticket_created"),
+          ]);
+        },
+      );
     }
     if (ticket) {
       reply = `${rag.answer}\n\nTicket ${ticket.id} is in the staff inbox.`;

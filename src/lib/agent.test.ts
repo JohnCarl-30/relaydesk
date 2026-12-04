@@ -170,7 +170,9 @@ describe("answerQuestion with the agent path", () => {
     const graph = await answerQuestion(question, { history });
     const agent = await answerQuestion(question, { history, path: "agent", agentModel: scripted([{ content: "plain text" }]) });
     assert.equal(graph.citations[0]?.slug, "funnel-zeros");
-    assert.deepEqual(agent, graph);
+    const { agentStop, ...answer } = agent;
+    assert.equal(agentStop, "no_tool_call");
+    assert.deepEqual(answer, graph);
   });
 
   it("keeps the graph as the default, and without a model", async () => {

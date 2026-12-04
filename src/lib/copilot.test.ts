@@ -123,7 +123,7 @@ describe("runCopilot without a model", () => {
     const draft = (await runCopilot(DEMO_BUSINESS_ID, ticket.id, "ticket_created")).draft;
     assert.ok(draft);
     const replies = async () => (await db.listMessages(ticket.conversation_id)).filter((m) => m.role === "agent").length;
-    assert.equal((await db.sendDraft(DEMO_BUSINESS_ID, draft, draft.body, "Ana"))?.status, "waiting");
+    assert.equal((await db.sendDraft(DEMO_BUSINESS_ID, draft, draft.body, "Ana"))?.ticket.status, "waiting");
     assert.equal(await db.sendDraft(DEMO_BUSINESS_ID, draft, draft.body, "Ana"), undefined);
     assert.equal(await db.decideDraft(draft.id, { status: "rejected", rejectReason: "other" }), false);
     assert.equal((await db.getDraft(DEMO_BUSINESS_ID, draft.id))?.status, "sent");

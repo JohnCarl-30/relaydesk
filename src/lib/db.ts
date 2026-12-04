@@ -479,6 +479,10 @@ export function listMessages(conversationId: string): Promise<Message[]> {
   return all<Message>("SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC", conversationId);
 }
 
+export function getMessage(conversationId: string, id: string): Promise<Message | undefined> {
+  return get<Message>("SELECT * FROM messages WHERE id = ? AND conversation_id = ?", id, conversationId);
+}
+
 /** Opens (or updates the email on) the ticket for a conversation the caller already scoped. */
 export async function createTicket(conversationId: string, email: string): Promise<Ticket> {
   const existing = await getTicketByConversation(conversationId);
@@ -540,6 +544,11 @@ export function listTickets(businessId: string): Promise<Ticket[]> {
   );
 }
 
+/** Every business's tickets opened since an ISO time, for the weekly gap report. */
+export function ticketsCreatedSince(since: string): Promise<Ticket[]> {
+  return all<Ticket>("SELECT * FROM tickets WHERE created_at >= ? ORDER BY created_at", since);
+}
+
 export function getTicket(businessId: string, id: string): Promise<Ticket | undefined> {
   return get<Ticket>("SELECT * FROM tickets WHERE id = ? AND business_id = ?", id, businessId);
 }
@@ -548,23 +557,26 @@ export function getTicketByConversation(conversationId: string): Promise<Ticket 
   return get<Ticket>("SELECT * FROM tickets WHERE conversation_id = ?", conversationId);
 }
 
+/** A ticket after a staff reply, and the id of the message that reply saved. */
+export type StaffReply = { ticket: Ticket; messageId: string };
+
 /** Posts a staff reply; an unassigned ticket goes to whoever replied. */
 export async function replyToTicket(
   businessId: string,
   id: string,
   body: string,
   staffName: string,
-): Promise<Ticket | undefined> {
+): Promise<StaffReply | undefined> {
   const ticket = await getTicket(businessId, id);
   if (!ticket) return undefined;
-  await addMessage(ticket.conversation_id, "agent", body);
+  const message = await addMessage(ticket.conversation_id, "agent", body);
   const now = new Date().toISOString();
   // A person answered, so the "needs a human" flag is settled.
   await run(
     "UPDATE tickets SET status = 'waiting', assignee = COALESCE(assignee, ?), needs_human_reason = NULL, updated_at = ? WHERE id = ?",
     staffName, now, id,
   );
-  return getTicket(businessId, id);
+  return { ticket: (await getTicket(businessId, id))!, messageId: message.id };
 }
 
 export async function updateTicket(
@@ -668,7 +680,7 @@ export function sendDraft(
   draft: { id: string; ticket_id: string; body: string },
   finalBody: string,
   staffName: string,
-): Promise<Ticket | undefined> {
+): Promise<StaffReply | undefined> {
   return transaction(async () => {
     if (!(await decideDraft(draft.id, { status: finalBody === draft.body ? "sent" : "edited", finalBody }))) {
       return undefined;

@@ -158,7 +158,7 @@ describe("replies", () => {
     const conversation = await db.createConversation("bean-there", "cust@example.ph");
     await db.addMessage(conversation.id, "visitor", "Is the wifi fast?");
     const ticket = await db.createTicket(conversation.id, "cust@example.ph");
-    assert.equal((await db.replyToTicket("bean-there", ticket.id, "Yes!", "Ana"))?.assignee, "Ana");
-    assert.equal((await db.replyToTicket("bean-there", ticket.id, "Very.", "Ben"))?.assignee, "Ana");
+    assert.equal((await db.replyToTicket("bean-there", ticket.id, "Yes!", "Ana"))?.ticket.assignee, "Ana");
+    assert.equal((await db.replyToTicket("bean-there", ticket.id, "Very.", "Ben"))?.ticket.assignee, "Ana");
   });
 });

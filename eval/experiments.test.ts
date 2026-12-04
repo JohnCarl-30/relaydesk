@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ChatLike } from "../src/lib/graph";
 import {
+  agentFinished,
   answerTask,
   conversationCorrect,
   conversationTurnAccuracy,
@@ -34,6 +35,17 @@ function judgeModel(reply: string, seen: string[] = []): ChatLike {
 }
 
 describe("experiment evaluators", () => {
+  it("scores whether the agent loop ended on its own, and skips the graph", async () => {
+    const score = (agentStop?: string) => agentFinished({ input: {}, output: output({ agentStop }), expectedOutput: {} });
+    for (const stop of ["reply", "hand_off", "checks"]) {
+      assert.deepEqual(await score(stop), { name: "agent_finished", value: 1, comment: stop });
+    }
+    for (const stop of ["step_cap", "no_tool_call", "model_error"]) {
+      assert.deepEqual(await score(stop), { name: "agent_finished", value: 0, comment: stop });
+    }
+    assert.deepEqual(await score(), []);
+  });
+
   it("scores whether an English question got an English answer", async () => {
     const score = async (question: string, answer: string) =>
       englishReply({ input: { question }, output: output({ answer, usedLlm: true }), expectedOutput: {} });
