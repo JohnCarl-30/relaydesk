@@ -35,8 +35,8 @@ export default function LoginPage() {
           <Logo />
         </Link>
         <form onSubmit={onSubmit} className="m-auto w-full max-w-sm py-16">
-          <h1 className="text-2xl font-medium tracking-tight">Staff inbox</h1>
-          <p className="mt-2 text-sm text-muted">
+          <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Staff inbox</h1>
+          <p className="mt-3 text-sm leading-[1.6] text-muted">
             Nimbus demo: <code className="text-ink">staff@nimbus.demo</code> with password{" "}
             <code className="text-ink">nimbus-demo</code>.
           </p>
@@ -47,7 +47,7 @@ export default function LoginPage() {
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-sm outline-none ring-forest/20 focus:ring-2"
+              className="mt-1.5 w-full rounded-[10px] border border-line bg-paper px-3.5 py-3 text-sm outline-none ring-forest/30 focus:ring-2"
               autoFocus
             />
           </label>
@@ -58,13 +58,13 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="mt-1.5 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-sm outline-none ring-forest/20 focus:ring-2"
+              className="mt-1.5 w-full rounded-[10px] border border-line bg-paper px-3.5 py-3 text-sm outline-none ring-forest/30 focus:ring-2"
             />
           </label>
           {error ? <p className="mt-2 text-sm text-copper">{error}</p> : null}
           <button
             type="submit"
-            className="mt-5 w-full rounded-lg bg-forest py-2.5 text-sm text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+            className="mt-5 w-full rounded-full bg-forest py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
           >
             Sign in
           </button>
@@ -80,15 +80,15 @@ export default function LoginPage() {
         </form>
         <p className="text-xs text-muted">Nimbus · Relaydesk demo</p>
       </section>
-      <section className="relative hidden overflow-hidden bg-[linear-gradient(165deg,#1b3d31_0%,#2d5a48_45%,#e4ece6_100%)] p-10 lg:flex lg:flex-col lg:justify-end">
-        <p className="max-w-md font-serif text-3xl leading-snug text-paper">
+      <section data-surface="dark" className="relative hidden overflow-hidden bg-deep p-12 lg:flex lg:flex-col lg:justify-end">
+        <p className="max-w-lg font-serif text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-paper">
           &ldquo;Seat count on the invoice is a snapshot. If someone left on day 28
           they still appear.&rdquo;
         </p>
-        <p className="mt-4 text-sm text-paper/70">
+        <p className="mt-5 text-sm text-on-deep-muted">
           From How billing works: seats and the invoice
         </p>
-        <div className="mt-10 origin-bottom-left scale-[0.92]">
+        <div className="mt-12 origin-bottom-left scale-[0.92] overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]">
           <DashboardPreview />
         </div>
       </section>

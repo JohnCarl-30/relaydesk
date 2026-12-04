@@ -29,10 +29,10 @@ export default function HomePage() {
     <main>
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-8 pt-14 lg:grid-cols-[minmax(0,1fr)_1.15fr] lg:pt-20">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-copper">
+          <p className="text-sm text-muted">
             Product analytics
           </p>
-          <h1 className="mt-4 font-serif text-4xl leading-[1.08] tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 font-serif text-5xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">
             Charts that tell you what users did, not what they said they would.
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-muted">
@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/help"
-              className="rounded-lg bg-forest px-4 py-2.5 text-sm text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+              className="rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
             >
               Get started free
             </Link>
@@ -56,13 +56,13 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="rounded-2xl bg-[linear-gradient(180deg,#e4ece6_0%,#f3eee4_80%)] p-3 sm:p-5">
+        <div className="rounded-3xl bg-panel p-3 sm:p-5">
           <DashboardPreview />
         </div>
       </section>
 
       <section className="border-y border-line px-6 py-8">
-        <p className="text-center text-[11px] uppercase tracking-[0.18em] text-muted">
+        <p className="text-center text-sm text-muted">
           Trusted by teams that do not exist
         </p>
         <ul className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-2 text-sm font-medium text-ink/35">
@@ -74,16 +74,16 @@ export default function HomePage() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-24 pt-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted">
+          <p className="text-sm text-muted">
             How it works
           </p>
-          <h2 className="mt-3 max-w-md font-serif text-3xl tracking-tight sm:text-4xl">
+          <h2 className="mt-3 max-w-md font-serif text-4xl leading-[1.06] tracking-[-0.02em] sm:text-5xl">
             No contact form. The widget files the ticket.
           </h2>
           <p className="mt-4 max-w-sm text-muted">
             Three steps, one conversation. Try them with the bubble in the corner.
           </p>
-          <OpenChatButton className="group mt-6 inline-flex items-center gap-1 text-sm text-forest transition-colors hover:text-forest-2">
+          <OpenChatButton className="group mt-7 inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium text-forest shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98]">
             Open the chat
             <IconChevron className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </OpenChatButton>
@@ -91,11 +91,11 @@ export default function HomePage() {
         <ol className="divide-y divide-line border-y border-line">
           {STEPS.map((step) => (
             <li key={step.n} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-3 py-8">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest text-sm tabular-nums text-paper">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest-soft text-sm font-medium tabular-nums text-forest">
                 {step.n}
               </span>
               <div>
-                <p className="text-xs uppercase tracking-widest text-muted">{step.title}</p>
+                <p className="text-sm font-medium text-muted">{step.title}</p>
                 <p className="mt-2 font-serif text-2xl">{step.lead}</p>
                 <p className="mt-2 max-w-md text-sm leading-6 text-muted">{step.body}</p>
               </div>
