@@ -248,7 +248,7 @@ export function Widget({
       <button
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
-        className={`fixed bottom-5 right-5 z-40 h-14 w-14 items-center justify-center rounded-full bg-forest text-paper shadow-lift transition hover:bg-forest-2 active:scale-[0.97] ${open ? "hidden sm:flex" : "flex"}`}
+        className={`fixed bottom-5 right-5 z-40 h-14 w-14 items-center justify-center rounded-full bg-forest text-paper shadow-[0_12px_24px_-8px_rgb(27_61_49/0.5)] transition hover:bg-forest-2 active:scale-[0.97] ${open ? "hidden sm:flex" : "flex"}`}
         aria-expanded={open}
         aria-label={open ? "Close chat" : `Ask ${business.name}`}
       >
@@ -258,37 +258,32 @@ export function Widget({
         <div
           role="region"
           aria-label={`${business.name} support chat`}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card motion-safe:animate-rise sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(36rem,76vh)] sm:w-[23rem] sm:origin-bottom-right sm:rounded-2xl sm:border sm:border-line sm:shadow-float"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper motion-safe:animate-rise sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(36rem,76vh)] sm:w-[23rem] sm:origin-bottom-right sm:rounded-3xl sm:shadow-[inset_0_0_0_1px_var(--line),0_30px_60px_-24px_rgb(27_61_49/0.4)]"
         >
-          <div data-surface="dark" className="flex items-center gap-3 bg-forest px-4 py-3.5 text-paper">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper/15">
-              <span className="h-2.5 w-2.5 rounded-full bg-paper" />
-            </span>
+          <div className="flex items-center gap-2.5 border-b border-line px-[18px] py-4">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#3c9a6e]" aria-hidden />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">{business.name} support</p>
-              <p className="flex items-center gap-1.5 text-xs text-paper/70">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#9fdbb6]" />
-                Answers from the help center
-              </p>
+              <p className="text-sm font-semibold">{business.name} support</p>
+              <p className="text-xs text-muted">Answers from the help center</p>
             </div>
             <button
               type="button"
               onClick={close}
               aria-label="Close chat"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-paper/80 transition hover:bg-paper/10 hover:text-paper sm:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-panel hover:text-ink sm:hidden"
             >
               <IconClose className="h-4 w-4" />
             </button>
           </div>
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          <div className="flex-1 space-y-2.5 overflow-y-auto p-[18px]">
             {messages.length === 0 ? (
-              <div className="pt-1">
-                <p className="font-serif text-2xl leading-tight">How can we help?</p>
-                <p className="mt-1.5 text-sm leading-6 text-muted">
+              <div>
+                <p className="font-serif text-[2rem] leading-[1.1] tracking-[-0.02em]">How can we help?</p>
+                <p className="mt-2.5 text-sm leading-[1.6] text-muted">
                   Answers come from the {business.name} help center, with the article they came from.
                 </p>
                 {suggestions.length > 0 ? (
-                  <p className="mt-5 text-[11px] font-medium uppercase tracking-widest text-muted">
+                  <p className="mt-6 text-xs font-medium text-muted">
                     Try asking
                   </p>
                 ) : null}
@@ -298,7 +293,7 @@ export function Widget({
                       key={text}
                       type="button"
                       onClick={() => void sendText(text)}
-                      className="rounded-full border border-line bg-paper px-3 py-1.5 text-left text-sm transition hover:border-forest/40 hover:bg-forest/5 active:scale-[0.98]"
+                      className="rounded-full bg-card px-3.5 py-2 text-left text-sm shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-forest-soft active:scale-[0.98]"
                     >
                       {text}
                     </button>
@@ -310,7 +305,7 @@ export function Widget({
               if (message.role === "visitor") {
                 return (
                   <div key={message.id} className="ml-10 flex justify-end">
-                    <p className="whitespace-pre-wrap rounded-2xl rounded-br-md bg-forest px-3.5 py-2 text-sm leading-5 text-paper">
+                    <p className="whitespace-pre-wrap rounded-[18px] rounded-br-[5px] bg-forest px-3.5 py-2.5 text-sm leading-[1.45] text-paper">
                       {message.body}
                     </p>
                   </div>
@@ -321,38 +316,35 @@ export function Widget({
               const source = message.citations[0];
               return (
                 <div key={message.id} className="mr-8">
-                  <p className={`mb-1 text-[11px] font-medium ${staff ? "text-copper" : "text-muted"}`}>
-                    {staff ? "Staff" : `${business.name} bot`}
-                  </p>
+                  <p className="mb-1.5 text-xs font-medium text-muted">{staff ? "Staff" : `${business.name} bot`}</p>
+                  {/* The article sits inside the bubble it backs, under a rule. */}
                   <div
-                    className={
-                      staff
-                        ? "rounded-2xl rounded-tl-md border border-copper/25 bg-copper/5 px-3.5 py-2.5"
-                        : "rounded-2xl rounded-tl-md bg-paper px-3.5 py-2.5"
-                    }
+                    className={`inline-block max-w-full rounded-[18px] rounded-bl-[5px] px-3.5 py-2.5 ${
+                      staff ? "bg-forest-soft" : "bg-card shadow-[inset_0_0_0_1px_var(--line)]"
+                    }`}
                   >
-                    <p className="whitespace-pre-wrap text-sm leading-6">{message.body}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-[1.45]">{message.body}</p>
+                    {source ? (
+                      <p className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-line pt-2 text-xs text-muted">
+                        Answer based on
+                        <Link
+                          href={source.slug ? `${helpBase}/${source.slug}` : helpBase}
+                          target={embedded ? "_blank" : undefined}
+                          className="inline-flex items-center gap-1 font-medium text-forest underline-offset-[3px] hover:underline"
+                        >
+                          <IconDoc className="h-3 w-3" />
+                          {source.title}
+                        </Link>
+                      </p>
+                    ) : null}
                   </div>
-                  {source ? (
-                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-                      Answer based on
-                      <Link
-                        href={source.slug ? `${helpBase}/${source.slug}` : helpBase}
-                        target={embedded ? "_blank" : undefined}
-                        className="inline-flex items-center gap-1 rounded-md border border-line bg-card px-1.5 py-0.5 text-ink transition hover:border-forest/40 hover:text-forest"
-                      >
-                        <IconDoc className="h-3 w-3" />
-                        {source.title}
-                      </Link>
-                    </p>
-                  ) : null}
                 </div>
               );
             })}
             {pending ? (
               <div role="status" className="mr-8">
-                <p className="mb-1 text-[11px] font-medium text-muted">{business.name} bot</p>
-                <div className="inline-flex items-center gap-1 rounded-2xl rounded-tl-md bg-paper px-3.5 py-3">
+                <p className="mb-1.5 text-xs font-medium text-muted">{business.name} bot</p>
+                <div className="inline-flex items-center gap-1 rounded-[18px] rounded-bl-[5px] bg-card px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--line)]">
                   {["[animation-delay:0ms]", "[animation-delay:150ms]", "[animation-delay:300ms]"].map((delay) => (
                     <span key={delay} className={`h-1.5 w-1.5 rounded-full bg-muted motion-safe:animate-typing ${delay}`} />
                   ))}
@@ -363,7 +355,11 @@ export function Widget({
             <div ref={bottom} />
           </div>
           {ticketId ? (
-            <div className="border-t border-line bg-forest/5 px-4 py-3">
+            <div className="mx-3.5 mb-3 rounded-2xl bg-copper-soft p-3.5">
+              <p className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-copper">
+                <IconSend className="h-3.5 w-3.5" />
+                Passed to the team
+              </p>
               {showInboxLink ? (
                 <p className="text-xs leading-5">
                   Ticket <span className="font-mono">{ticketId}</span> is in the{" "}
@@ -377,18 +373,18 @@ export function Widget({
                   A person from {business.name} will reply here. Leave an email for the reply.
                 </p>
               )}
-              <form onSubmit={saveEmail} className="mt-2 flex gap-2">
+              <form onSubmit={saveEmail} className="mt-2.5 flex gap-2">
                 <input
                   type="email"
                   aria-label="Email for the reply"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="min-w-0 flex-1 rounded-md border border-line bg-card px-2.5 py-1.5 text-xs outline-none ring-forest/20 focus:ring-2"
+                  className="min-w-0 flex-1 rounded-full bg-card px-3.5 py-2 text-xs shadow-[inset_0_0_0_1px_var(--line)] outline-none ring-forest/30 focus:ring-2"
                 />
                 <button
                   type="submit"
-                  className="shrink-0 rounded-md bg-forest px-2.5 py-1.5 text-xs text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+                  className="shrink-0 rounded-full bg-forest px-4 py-2 text-xs font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
                 >
                   Save
                 </button>
@@ -396,12 +392,12 @@ export function Widget({
             </div>
           ) : null}
           {error ? (
-            <p role="alert" className="border-t border-line px-4 py-2 text-xs text-copper">
+            <p role="alert" className="border-t border-line px-[18px] py-2 text-xs text-copper">
               {error}
             </p>
           ) : null}
-          <form onSubmit={send} className="border-t border-line p-3">
-            <div className="flex items-center gap-2">
+          <form onSubmit={send} className="border-t border-line bg-card px-3.5 pb-3.5 pt-3">
+            <div className="flex items-center gap-1 rounded-full bg-paper py-1.5 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] ring-forest/30 transition focus-within:ring-2">
               <input
                 aria-label="Message"
                 maxLength={2000}
@@ -409,7 +405,7 @@ export function Widget({
                 onChange={(e) => setInput(e.target.value)}
                 readOnly={hearing}
                 placeholder={voice.state === "listening" ? "Listening…" : voice.state === "transcribing" ? "Catching that…" : "Type a message"}
-                className="flex-1 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm outline-none ring-forest/20 transition focus:border-forest/40 focus:ring-2"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
               />
               {voice.canListen ? (
                 <button
@@ -419,10 +415,10 @@ export function Widget({
                   aria-pressed={voice.state === "listening"}
                   data-voice={voice.hearsWith}
                   aria-label={voice.state === "listening" ? "Stop listening" : "Ask by voice"}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-[0.97] disabled:opacity-50 ${
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-[0.97] disabled:opacity-50 ${
                     voice.state === "listening"
-                      ? "border-copper bg-copper text-paper motion-safe:animate-pulse"
-                      : "border-line bg-paper text-ink hover:border-forest/40 hover:text-forest"
+                      ? "bg-forest text-paper motion-safe:animate-pulse"
+                      : "text-ink hover:bg-panel"
                   }`}
                 >
                   {voice.state === "listening" ? <IconStop /> : <IconMic />}
@@ -431,7 +427,7 @@ export function Widget({
               <button
                 type="submit"
                 disabled={pending || hearing}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-paper transition hover:bg-forest-2 active:scale-[0.97] disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-forest text-paper transition hover:bg-forest-2 active:scale-[0.97] disabled:opacity-50"
                 aria-label="Send"
               >
                 <IconSend />
@@ -450,7 +446,7 @@ export function Widget({
               <button
                 type="button"
                 onClick={voice.stopSpeaking}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition hover:text-ink"
+                className="ml-1.5 mt-2.5 inline-flex items-center gap-1.5 text-xs text-muted transition hover:text-ink"
               >
                 <IconStop className="h-3 w-3" />
                 Stop reading aloud
@@ -460,7 +456,7 @@ export function Widget({
               <button
                 type="button"
                 onClick={() => void sendText("This didn't help")}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition hover:text-ink"
+                className="ml-1.5 mt-2.5 inline-flex items-center gap-1.5 text-xs text-muted transition hover:text-ink"
               >
                 <IconPerson />
                 This didn&apos;t help
