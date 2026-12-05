@@ -1,6 +1,6 @@
 # Evals
 
-`golden.csv` is 70 Nimbus questions ([reasons.md](reasons.md)). Rows 51–70 are phrased the way customers ask, so the scores below have room to fall. Everything here is keyless and runs locally. CI runs only the unit and browser tests.
+`golden.csv` is 70 Nimbus questions ([reasons.md](reasons.md)). Rows 51–70 are phrased the way customers ask, so the scores below have room to fall. Everything here is keyless and runs locally. CI runs the unit and browser tests, and on pull requests the five experiments under [PR gate](#pr-gate).
 
 Until 2026-09-29, CI also scored a `POST /api/eval` endpoint with [rag-eval-harness](https://github.com/dyeyyyccc/rag-eval-harness) against a committed baseline. The gate, the endpoint, and the baseline were removed. The "lexical means" tables below are dated snapshots from it.
 

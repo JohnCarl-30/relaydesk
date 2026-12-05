@@ -5,11 +5,10 @@ import { authenticateMcp } from "@/lib/mcp-auth";
 
 /*
  * Streamable HTTP MCP endpoint, stateless: each request gets a fresh server
- * bound to the token's business, answers in JSON, and is closed. It runs in
- * this process because the SQLite database is in-process.
+ * bound to the token's business, answers in JSON, and is closed.
  */
 async function handle(request: Request): Promise<Response> {
-  const auth = authenticateMcp(request.headers.get("authorization"));
+  const auth = await authenticateMcp(request.headers.get("authorization"));
   if (auth === "off") return NextResponse.json({ error: "not found" }, { status: 404 });
   if (auth === "unauthorized") {
     return NextResponse.json(
