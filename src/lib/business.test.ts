@@ -127,6 +127,36 @@ describe("one business never sees another's data", () => {
   });
 });
 
+describe("chatResults", () => {
+  it("counts one business's chats, tickets and cited articles since a time", async () => {
+    await db.createBusiness({ id: "results-shop", name: "Results Shop" });
+    await db.createBusiness({ id: "results-other", name: "Results Other" });
+    const before = new Date(Date.now() - 1000).toISOString();
+
+    const answered = await db.createConversation("results-shop");
+    await db.addMessage(answered.id, "visitor", "Where do you deliver?");
+    await db.addMessage(answered.id, "assistant", "Metro Manila.", ["Where do you deliver?"]);
+    await db.addMessage(answered.id, "visitor", "And your hours?");
+    await db.addMessage(answered.id, "assistant", "7 am to 9 pm.", ["Store hours", "Where do you deliver?"]);
+    await ticketFor("results-shop", "Do you sell laptops?");
+    // Opened but never written in, so it is no chat.
+    await db.createConversation("results-shop");
+    await ticketFor("results-other", "Do you cater weddings?");
+
+    assert.deepEqual(await db.chatResults("results-shop", before), {
+      chats: 2,
+      ticketed: 1,
+      cited: [
+        { title: "Where do you deliver?", uses: 2 },
+        { title: "Store hours", uses: 1 },
+      ],
+      missed: ["Do you sell laptops?"],
+    });
+    const later = new Date(Date.now() + 60_000).toISOString();
+    assert.deepEqual(await db.chatResults("results-shop", later), { chats: 0, ticketed: 0, cited: [], missed: [] });
+  });
+});
+
 describe("staff logins and sessions", () => {
   it("checks the password and keeps staff inside their business", async () => {
     await db.createBusiness({ id: "other-shop", name: "Other Shop" });
