@@ -16,6 +16,7 @@ import { loadLiveHelpCenter, type HelpCenter } from "@/lib/business";
 import { runCopilot } from "@/lib/copilot";
 import { PENDING_TICKET_EMAIL } from "@/lib/escalate";
 import { answerQuestion } from "@/lib/graph";
+import { lookupAnswer } from "@/lib/lookups";
 import { slugForTitle } from "@/lib/help-center";
 import { notifyNewTicket } from "@/lib/notify";
 import { publicOrigin } from "@/lib/origin";
@@ -113,12 +114,15 @@ export async function POST(request: Request) {
       customerWrote.create({ businessId, ticketId: existing.id, origin: await publicOrigin() }),
     );
   }
-  const rag = await answerQuestion(text, {
-    history,
-    sessionId: conversationId,
-    helpCenter: center,
-    channel: parseChannel(body.channel),
-  });
+  // A lookup the business connected answers first; anything else goes through the help center.
+  const rag =
+    (await lookupAnswer(center, text, history)) ??
+    (await answerQuestion(text, {
+      history,
+      sessionId: conversationId,
+      helpCenter: center,
+      channel: parseChannel(body.channel),
+    }));
   const conversation = await getConversation(businessId, conversationId);
   let ticket = await getTicketByConversation(conversationId);
   let reply = rag.answer;

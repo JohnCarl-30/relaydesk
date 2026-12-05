@@ -4,6 +4,7 @@ import { chatRateLimited, notFound, readBody, unauthorized } from "@/lib/api";
 import { currentStaff } from "@/lib/auth";
 import { loadHelpCenter } from "@/lib/business";
 import { answerQuestion } from "@/lib/graph";
+import { lookupAnswer } from "@/lib/lookups";
 
 const Preview = z.object({
   message: z.string().trim().min(1).max(2_000),
@@ -27,10 +28,12 @@ export async function POST(request: Request) {
   if (!center) return notFound();
   const body = await readBody(request, Preview);
   if ("error" in body) return body.error;
-  const result = await answerQuestion(body.data.message, {
-    history: body.data.history,
-    helpCenter: center,
-  });
+  const result =
+    (await lookupAnswer(center, body.data.message, body.data.history)) ??
+    (await answerQuestion(body.data.message, {
+      history: body.data.history,
+      helpCenter: center,
+    }));
   return NextResponse.json({
     reply: result.answer,
     citations: result.citations,

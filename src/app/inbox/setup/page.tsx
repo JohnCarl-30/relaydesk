@@ -6,7 +6,9 @@ import { helpCenterPath } from "@/lib/business";
 import { getBusiness, listArticles, listMcpTokens, listStaff } from "@/lib/db";
 import { embedSnippet, publicOrigin } from "@/lib/origin";
 import { voiceStatus } from "@/lib/server-voice";
+import { getLookups, MAX_LOOKUPS } from "@/lib/lookups";
 import { GoLive } from "./go-live";
+import { LookupSettings } from "./lookups";
 import { McpTokens } from "./mcp-tokens";
 import { PreviewChat } from "./preview-chat";
 import { VoiceSetting } from "./voice-setting";
@@ -101,6 +103,17 @@ export default async function SetupPage() {
           description="Visitors can tap the mic and ask out loud. The browser's own voice is free. ElevenLabs sounds more natural and works in every browser, Firefox included, but it is paid by the minute, so there is a monthly cap. When the minutes run out, the widget switches back to the browser's voice."
         >
           <VoiceSetting status={await voiceStatus(business.id)} />
+        </Section>
+
+        <Section
+          title="Let the chat look things up"
+          description="Connect an address in your own system, such as order status, and the chat can answer from it. It only reads: it sends what the customer gave, and replies with your wording. Anyone who has a reference can ask about it, so only connect things that are safe to show to whoever holds one."
+        >
+          <LookupSettings
+            lookups={await getLookups(business.id)}
+            hasModel={Boolean(process.env.OPENAI_API_KEY)}
+            max={MAX_LOOKUPS}
+          />
         </Section>
 
         <Section
