@@ -4,7 +4,7 @@ import { HeroChat, InboxSwitch, Reveal, RevealHeadline } from "@/components/land
 import { IconChevron } from "@/components/ui";
 import { Brand } from "@/components/Brand";
 
-const REPO = "https://github.com/JohnCarl-30/relaydesk";
+const REPO = "https://github.com/dyeyyyccc/relaydesk";
 // Until the product has its own domain and mailbox (#18), the maker's address.
 const CONTACT_EMAIL = "johncarlsantos30@gmail.com";
 

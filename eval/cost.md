@@ -52,6 +52,6 @@ RAGAS floor assumes 5 gpt-4o-mini passes over question+answer+contexts plus a li
 
 ## Why lexical stays
 
-Stub finished in 0.6 ms and reported context precision **0.75**. Lexical reports **0.063** on the same rows because the answers are short and the retrieved articles are not. Stub hashes. It will not fail CI when you drop `k` from 3 to 1. Lexical will. That is the [weak retriever write-up](https://github.com/JohnCarl-30/rag-eval-harness/blob/main/docs/nimbus-case-study.md).
+Stub finished in 0.6 ms and reported context precision **0.75**. Lexical reports **0.063** on the same rows because the answers are short and the retrieved articles are not. Stub hashes. It will not fail CI when you drop `k` from 3 to 1. Lexical will. That is the [weak retriever write-up](https://github.com/dyeyyyccc/rag-eval-harness/blob/main/docs/nimbus-case-study.md).
 
 Token $ is the wrong reason to skip RAGAS in CI. **$0.02** a PR is fine. The reasons that stick: you need a key, the number is not reproducible, and a 10-row slice already leaves the millisecond budget. Do not fail the job on dollars. Fail it when mean context recall drops more than 0.05.
