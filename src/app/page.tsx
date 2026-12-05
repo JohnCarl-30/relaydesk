@@ -4,7 +4,7 @@ import { HeroChat, InboxSwitch, Reveal, RevealHeadline, StepArt } from "@/compon
 import { IconChevron } from "@/components/ui";
 import { Brand } from "@/components/Brand";
 
-const REPO = "https://github.com/JohnCarl-30/relaydesk";
+const REPO = "https://github.com/dyeyyyccc/relaydesk";
 // Until the product has its own domain and mailbox (#18), the maker's address.
 const CONTACT_EMAIL = "johncarlsantos30@gmail.com";
 
@@ -42,7 +42,7 @@ const UNDER_THE_HOOD = [
   { stat: "55 of 60", label: "test questions where it found the FAQ entry with the answer", href: `${REPO}/blob/main/eval/README.md`, link: "Retrieval test" },
   { stat: "0", label: "tickets opened for questions the FAQ already answered, in 23 tests", href: `${REPO}/blob/main/eval/escalation.md`, link: "Escalation test" },
   { stat: "Every", label: "update has to pass these tests before it reaches your site", href: `${REPO}/blob/main/.github/workflows/experiments.yml`, link: "The release check" },
-  { stat: "Daily", label: "backups of your tickets and conversations, and the restore is tested", href: `${REPO}/blob/main/RUNBOOK.md`, link: "Runbook" },
+  { stat: "Postgres", label: "keeps your tickets and conversations, and can be restored to an earlier point in time", href: `${REPO}/blob/main/RUNBOOK.md#restore`, link: "Runbook" },
 ];
 
 const PAGE = "mx-auto max-w-[73rem] px-6";
