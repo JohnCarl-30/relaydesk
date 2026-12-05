@@ -56,7 +56,7 @@ const publicLookup: net.LookupFunction = (hostname, options, callback) => {
   });
 };
 
-function publicUrl(address: string): URL {
+export function publicUrl(address: string): URL {
   const typed = address.trim();
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`;
   if (!URL.canParse(withScheme)) throw new PageError("That isn't a web address.");
@@ -71,15 +71,15 @@ function publicUrl(address: string): URL {
 
 type Reply = { status: number; location?: string; type: string; body: string };
 
-function get(url: URL): Promise<Reply> {
+function get(url: URL, accept: string): Promise<Reply> {
   return new Promise((resolve, reject) => {
     const request = (url.protocol === "https:" ? https : http).get(
       url,
       {
         lookup: publicLookup,
         signal: AbortSignal.timeout(TIMEOUT_MS),
-        // shortcut: asks for an uncompressed page and doesn't decompress, so a server that compresses anyway reads as "no text"; add zlib if that turns up.
-        headers: { accept: "text/html", "accept-encoding": "identity", "user-agent": "Mozilla/5.0 (compatible; help-article-import)" },
+        // shortcut: asks for an uncompressed reply and doesn't decompress, so a server that compresses anyway reads as "no text"; add zlib if that turns up.
+        headers: { accept, "accept-encoding": "identity", "user-agent": "Mozilla/5.0 (compatible; help-article-import)" },
       },
       (res) => {
         const chunks: Buffer[] = [];
@@ -112,13 +112,18 @@ function get(url: URL): Promise<Reply> {
   });
 }
 
-/** Fetches one public web page. Private and local addresses are refused, on every redirect too. */
-export async function fetchPage(address: string): Promise<{ url: string; html: string }> {
+export type PublicReply = { url: string; status: number; type: string; body: string };
+
+/**
+ * One GET to a public address, following up to 3 redirects. Private and local addresses are
+ * refused, on every redirect too. The reply's status is the caller's to judge.
+ */
+export async function fetchPublic(address: string, accept: string): Promise<PublicReply> {
   let url = publicUrl(address);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     let reply: Reply;
     try {
-      reply = await get(url);
+      reply = await get(url, accept);
     } catch (err) {
       throw err instanceof PageError ? err : new PageError("Couldn't reach that page. Check the address.");
     }
@@ -126,11 +131,17 @@ export async function fetchPage(address: string): Promise<{ url: string; html: s
       url = publicUrl(new URL(reply.location, url).href);
       continue;
     }
-    if (reply.status !== 200) throw new PageError(`That page answered with an error (${reply.status}).`);
-    if (!/html/i.test(reply.type)) throw new PageError("That address isn't a web page.");
-    return { url: url.href, html: reply.body };
+    return { url: url.href, status: reply.status, type: reply.type, body: reply.body };
   }
   throw new PageError("That address redirects too many times.");
+}
+
+/** Fetches one public web page. */
+export async function fetchPage(address: string): Promise<{ url: string; html: string }> {
+  const reply = await fetchPublic(address, "text/html");
+  if (reply.status !== 200) throw new PageError(`That page answered with an error (${reply.status}).`);
+  if (!/html/i.test(reply.type)) throw new PageError("That address isn't a web page.");
+  return { url: reply.url, html: reply.body };
 }
 
 const ENTITIES: Record<string, string> = {

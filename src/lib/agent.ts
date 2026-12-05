@@ -22,8 +22,10 @@ export type ModelTurn = {
   usage?: { input_tokens?: number; output_tokens?: number };
 };
 
+export type ToolSpec = { type: "function"; function: { name: string; description: string; parameters: object } };
+
 /** One call to a chat model that can return tool calls. */
-export type ToolModel = (messages: AgentMessage[], tools: typeof TOOLS) => Promise<ModelTurn>;
+export type ToolModel = (messages: AgentMessage[], tools: readonly ToolSpec[]) => Promise<ModelTurn>;
 
 /** Model calls per question. A model still searching after this many is handed to a person. */
 export const MAX_AGENT_STEPS = 4;

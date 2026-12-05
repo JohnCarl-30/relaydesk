@@ -179,6 +179,26 @@ npx tsx scripts/add-business.ts --id tala --name "Tala Accounting" \
 
 Edit the firm's own terms (document cutoff, retainer, notice period) before going live, and check the BIR dates each year. [`eval/accounting.test.ts`](eval/accounting.test.ts) checks that 13 client questions find the right article, and that questions outside it, or about the client's own records ("Did you already file my VAT?", "How much do I owe?", "Send me my 2316"), open a ticket. Four questions marked todo there still get an article instead of a person: taxes the template doesn't cover, like estate or real property tax, because "tax" alone scores as a match without a model key.
 
+## Lookups: answers from the business's own system
+
+A help center can't say where one customer's order is. Under **Setup → Let the chat look things up**, a business connects an address in its own system, and the chat answers from it:
+
+| Field | Example |
+| --- | --- |
+| Name | Order status |
+| When to use it | The customer asks where their order is. |
+| What the customer gives | order number |
+| Address to read | `https://yourshop.com/api/orders/{value}` |
+| Reply | `Order {value} is {status}. It should arrive {delivery.eta}.` |
+
+The chat asks for the order number if the customer hasn't given it, reads the address, and fills the reply from the JSON it returns. A 404 tells the customer the number wasn't found. Anything else that goes wrong falls through to the usual answer, which opens a ticket.
+
+- **Read-only.** A lookup is one `GET`. Nothing in the chat can change anything in the business's system.
+- **The model picks, the template answers.** The model only chooses the lookup and copies the reference out of the customer's message. The reference must appear in what the customer typed, so the model can't invent one. What the address returns goes into the owner's template and never into a model, so it can't steer one.
+- **Public addresses only**, with the same checks as the web page import. The demo login can't add one.
+- **Needs a model key.** Without `OPENAI_API_KEY` the chat ignores lookups.
+- **No customer login.** Anyone who has a reference can ask about it, like a public tracking page, so only connect what is safe to show to whoever holds one. A key for the business's API can go in the address; it is stored as typed and shown to that business's staff.
+
 ## Inbox co-pilot
 
 Every new ticket gets a co-pilot pass right after the chat reply is sent:

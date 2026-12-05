@@ -98,6 +98,28 @@ test("import a pasted FAQ, then edit and delete articles", async ({ page }) => {
   await expect(page.getByLabel("Articles to import")).toHaveValue("no heading here");
 });
 
+test("connect a lookup under Setup, then remove it", async ({ page }) => {
+  await signUp(page, newShop("lookup"));
+  const section = page.getByRole("region", { name: "Let the chat look things up" });
+  await section.getByLabel("Name").fill("Order status");
+  await section.getByLabel("When to use it").fill("The customer asks where their order is.");
+  await section.getByLabel("What the customer gives").fill("order number");
+  await section.getByLabel("Reply, with").fill("Order {value} is {status}.");
+
+  // An address on the server's own network is refused.
+  await section.getByLabel("Address to read").fill("http://127.0.0.1:3217/api/{value}");
+  await section.getByRole("button", { name: "Add lookup" }).click();
+  await expect(section.getByRole("alert")).toContainText("public http or https address");
+
+  await section.getByLabel("Address to read").fill("https://shop.example/api/orders/{value}");
+  await section.getByRole("button", { name: "Add lookup" }).click();
+  await expect(section.getByRole("listitem")).toContainText("https://shop.example/api/orders/{value}");
+  await expect(section.getByLabel("Name")).toHaveValue("");
+
+  await section.getByRole("button", { name: "Remove Order status" }).click();
+  await expect(section.getByRole("listitem")).toHaveCount(0);
+});
+
 test("invite a teammate who joins the same inbox, then remove them", async ({ page, browser }) => {
   const shop = newShop("team");
   await signUp(page, shop);
