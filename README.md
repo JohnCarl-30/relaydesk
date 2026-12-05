@@ -142,7 +142,7 @@ Nimbus is the demo business. Each business has its own articles, widget, inbox, 
 A shop owner sets up without you:
 
 1. **Sign up** at `/signup` with a business name, a link (`/h/<link>`), and their login. Set `RELAYDESK_SIGNUP_CODE` to make sign-up invite-only.
-2. **Add articles** in the inbox under **Articles**: one at a time, or paste an FAQ as Markdown (`## Question` then the answer) or JSON.
+2. **Add articles** in the inbox under **Articles**: one at a time, or paste an FAQ as Markdown (`## Question` then the answer) or JSON. Or give it the address of a page they already have, such as their FAQ: it pulls the text in for them to check before importing. It reads one page at a time, and only text the page sends as HTML.
 3. **Try the chat** under **Setup**. It answers like the widget but saves nothing.
 4. **Go live.** Until then the help center, widget, and chat API return 404 to the public.
 5. **Copy the embed snippet** from **Setup** into their site.

@@ -27,7 +27,7 @@ export default async function ArticlesPage() {
         </Section>
         <Section
           title="Import"
-          description="Paste an FAQ you already have. In Markdown, each “## ” line starts an article and a “# ” line sets the category for the ones below it."
+          description="Paste an FAQ you already have, or get its text from a web page. In Markdown, each “## ” line starts an article and a “# ” line sets the category for the ones below it."
         >
           <ImportArticles />
         </Section>

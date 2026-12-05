@@ -117,7 +117,18 @@ export function ImportArticles() {
   const [mode, setMode] = useState<"add" | "replace">("add");
   const [text, setText] = useState("");
   const [done, setDone] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
   const { call, pending, error } = useApi();
+
+  /** Puts a web page's text in the box as Markdown, for the owner to check before importing. */
+  async function fetchPage() {
+    setDone(null);
+    const result = await call<{ text: string }>("/api/articles/fetch", "POST", { url: address });
+    if (!result) return;
+    setFormat("markdown");
+    setText(result.text);
+    setDone("Check the text below, then press Import.");
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -131,6 +142,25 @@ export function ImportArticles() {
 
   return (
     <form onSubmit={submit} className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <input
+          inputMode="url"
+          aria-label="Web page address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter here fetches the page; it must not submit the import below.
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            if (address.trim() && !pending) void fetchPage();
+          }}
+          placeholder="https://yourshop.com/faq"
+          className={`${inputClass} min-w-0 flex-1`}
+        />
+        <button type="button" disabled={pending || !address.trim()} className={secondaryButton} onClick={() => void fetchPage()}>
+          Get text from page
+        </button>
+      </div>
       <div className="flex flex-wrap gap-3 text-sm">
         <label className="flex items-center gap-2">
           <span className="text-muted">Format</span>
