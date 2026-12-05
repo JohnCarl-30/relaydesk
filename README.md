@@ -147,6 +147,7 @@ A shop owner sets up without you:
 4. **Go live.** Until then the help center, widget, and chat API return 404 to the public.
 5. **Copy the embed snippet** from **Setup** into their site.
 6. **Invite staff** under **Team**. Each invite is a one-time link that expires in 7 days; there's no email sending, so they send it themselves.
+7. **See how it is doing** under **Results**: chats in the last 30 days, how many were answered without a ticket, the articles the chat cited most, and the questions that became tickets more than once.
 
 To set a business up for someone, there's also a script that takes a JSON file of articles (`title`, `body`, and optional `slug`, `category`, `summary`). Businesses it creates are live:
 

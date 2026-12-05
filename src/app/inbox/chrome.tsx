@@ -19,6 +19,11 @@ const ADMIN_LINKS = [
     icon: "M6 3.5h5.5L15 7v9.5H6a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Zm5 0V7h4M8 10.5h5M8 13h5",
   },
   {
+    href: "/inbox/results",
+    label: "Results",
+    icon: "M4.5 15.5v-4m5.5 4v-11m5.5 11v-7",
+  },
+  {
     href: "/inbox/team",
     label: "Team",
     icon: "M7.5 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm-4 6c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5m2-6a2 2 0 1 0 0-4m1.5 10c0-1.7-.8-2.8-2-3.3",

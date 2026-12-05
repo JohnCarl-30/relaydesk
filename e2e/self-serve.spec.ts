@@ -57,6 +57,15 @@ test("sign up, add an article, try it, go live, and copy the snippet", async ({ 
 
   await page.goto(`/h/${shop.id}`);
   await expect(page.getByRole("link", { name: "Where do you deliver?" }).first()).toBeVisible();
+
+  // Two real chats, one the article answers and one it can't, show on the results page.
+  await request.post("/api/chat", { data: { business: shop.id, message: "Where do you deliver?" } });
+  await request.post("/api/chat", { data: { business: shop.id, message: "Do you sell laptops?" } });
+  await page.goto("/inbox/results");
+  await expect(page.locator("dl")).toHaveText(
+    /Chats\s*2\s*Answered without a ticket\s*1\s*50% of chats\s*Became tickets\s*1/,
+  );
+  await expect(page.getByRole("region", { name: "Articles the chat used most" })).toContainText("Where do you deliver?");
 });
 
 test("import a pasted FAQ, then edit and delete articles", async ({ page }) => {

@@ -549,6 +549,43 @@ export function ticketsCreatedSince(since: string): Promise<Ticket[]> {
   return all<Ticket>("SELECT * FROM tickets WHERE created_at >= ? ORDER BY created_at", since);
 }
 
+export type ChatResults = {
+  /** Conversations a visitor wrote in. */
+  chats: number;
+  /** Of those, the ones that became a ticket. */
+  ticketed: number;
+  /** The articles the bot cited most, by the title it cited (messages store titles). */
+  cited: { title: string; uses: number }[];
+  /** What visitors asked in the chats that became tickets, oldest first. */
+  missed: string[];
+};
+
+/** One business's chats since an ISO time, for its results page. */
+export async function chatResults(businessId: string, since: string): Promise<ChatResults> {
+  const counts = await get<{ chats: number; ticketed: number }>(
+    `SELECT COUNT(*)::int AS chats,
+       (COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM tickets t WHERE t.conversation_id = c.id)))::int AS ticketed
+     FROM conversations c
+     WHERE c.business_id = ? AND c.created_at >= ?
+       AND EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = c.id AND m.role = 'visitor')`,
+    businessId, since,
+  );
+  const cited = await all<{ title: string; uses: number }>(
+    `SELECT title, COUNT(*)::int AS uses
+     FROM messages m
+     JOIN conversations c ON c.id = m.conversation_id
+     CROSS JOIN LATERAL jsonb_array_elements_text(m.citations::jsonb) AS title
+     WHERE c.business_id = ? AND m.created_at >= ? AND m.role = 'assistant' AND m.citations IS NOT NULL
+     GROUP BY title ORDER BY uses DESC, title LIMIT 5`,
+    businessId, since,
+  );
+  const missed = await all<{ preview: string }>(
+    "SELECT preview FROM tickets WHERE business_id = ? AND created_at >= ? ORDER BY created_at",
+    businessId, since,
+  );
+  return { chats: counts?.chats ?? 0, ticketed: counts?.ticketed ?? 0, cited, missed: missed.map((t) => t.preview) };
+}
+
 export function getTicket(businessId: string, id: string): Promise<Ticket | undefined> {
   return get<Ticket>("SELECT * FROM tickets WHERE id = ? AND business_id = ?", id, businessId);
 }
