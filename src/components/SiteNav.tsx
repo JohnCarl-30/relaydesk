@@ -21,7 +21,7 @@ export function SiteNav() {
             aria-current={current ? "page" : undefined}
             className={
               current
-                ? "text-ink underline decoration-copper decoration-2 underline-offset-[6px]"
+                ? "text-ink underline decoration-forest decoration-2 underline-offset-[6px]"
                 : "text-muted transition-colors hover:text-ink"
             }
           >

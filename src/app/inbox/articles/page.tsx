@@ -13,7 +13,7 @@ export default async function ArticlesPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
-      <h1 className="text-2xl font-medium tracking-tight">Help articles</h1>
+      <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Help articles</h1>
       <p className="mt-1 text-sm text-muted">
         The chat answers only from these. One question per article works best: a title the way a
         customer would ask it, and the answer underneath.

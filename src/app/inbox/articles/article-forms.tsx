@@ -26,7 +26,7 @@ export function ArticleList({ articles }: { articles: Article[] }) {
             ) : (
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-widest text-copper">{article.category}</p>
+                  <p className="text-xs font-medium text-muted">{article.category}</p>
                   <p className="mt-0.5 font-medium">{article.title}</p>
                   <p className="mt-0.5 truncate text-sm text-muted">{article.summary}</p>
                 </div>
@@ -134,14 +134,14 @@ export function ImportArticles() {
       <div className="flex flex-wrap gap-3 text-sm">
         <label className="flex items-center gap-2">
           <span className="text-muted">Format</span>
-          <select value={format} onChange={(e) => setFormat(e.target.value as "markdown" | "json")} className="rounded-md border border-line bg-paper px-2 py-1">
+          <select value={format} onChange={(e) => setFormat(e.target.value as "markdown" | "json")} className="rounded-full border border-line bg-paper px-3 py-1.5">
             <option value="markdown">Markdown</option>
             <option value="json">JSON</option>
           </select>
         </label>
         <label className="flex items-center gap-2">
           <span className="text-muted">Existing articles</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value as "add" | "replace")} className="rounded-md border border-line bg-paper px-2 py-1">
+          <select value={mode} onChange={(e) => setMode(e.target.value as "add" | "replace")} className="rounded-full border border-line bg-paper px-3 py-1.5">
             <option value="add">Keep, update matching titles</option>
             <option value="replace">Replace all</option>
           </select>

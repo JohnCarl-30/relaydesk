@@ -74,7 +74,7 @@ export function SignUpForm({ needsCode }: { needsCode: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-6 w-full rounded-lg bg-forest py-2.5 text-sm text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
+        className="mt-6 w-full rounded-full bg-forest py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
       >
         Create my help center
       </button>

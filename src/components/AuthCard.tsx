@@ -9,8 +9,8 @@ export function AuthCard({ title, intro, children }: { title: string; intro: Rea
         <Brand />
       </Link>
       <div className="m-auto w-full max-w-sm py-12">
-        <h1 className="text-2xl font-medium tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm text-muted">{intro}</p>
+        <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">{title}</h1>
+        <p className="mt-3 text-sm leading-[1.6] text-muted">{intro}</p>
         {children}
       </div>
     </main>
@@ -27,7 +27,7 @@ export function Field({
       <span className="text-muted">{label}</span>
       <input
         {...input}
-        className="mt-1.5 w-full rounded-lg border border-line bg-paper px-3 py-2.5 text-sm outline-none ring-forest/20 focus:ring-2"
+        className="mt-1.5 w-full rounded-[10px] border border-line bg-paper px-3.5 py-3 text-sm outline-none ring-forest/30 focus:ring-2"
       />
       {hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
     </label>

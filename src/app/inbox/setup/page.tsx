@@ -23,8 +23,8 @@ export default async function SetupPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
-      <h1 className="text-2xl font-medium tracking-tight">Set up {business.name}</h1>
-      <p className="mt-1 text-sm text-muted">
+      <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Set up {business.name}</h1>
+      <p className="mt-3 text-sm leading-[1.6] text-muted">
         Add articles, try the chat, then go live and paste the widget into your site.
       </p>
 
@@ -35,12 +35,12 @@ export default async function SetupPage() {
           { done: team > 1, text: team > 1 ? `${team} people on the team` : "Invite your team", href: "/inbox/team" },
         ].map((step, i) => (
           <li key={step.text}>
-            <Link href={step.href} className="flex items-center gap-3 rounded-xl border border-line bg-card px-4 py-3 text-sm transition hover:border-forest/40">
+            <Link href={step.href} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-sm shadow-[inset_0_0_0_1px_var(--line)] transition hover:shadow-[inset_0_0_0_1px_var(--forest)]">
               <span
                 className={
                   step.done
                     ? "flex h-6 w-6 items-center justify-center rounded-full bg-forest text-xs text-paper"
-                    : "flex h-6 w-6 items-center justify-center rounded-full border border-line text-xs text-muted"
+                    : "flex h-6 w-6 items-center justify-center rounded-full bg-panel text-xs font-medium text-muted"
                 }
                 aria-hidden
               >

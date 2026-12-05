@@ -8,15 +8,15 @@ export default function NotFound() {
         <Logo />
       </Link>
       <div className="my-auto max-w-md py-16">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-copper">404</p>
-        <h1 className="mt-3 font-serif text-4xl tracking-tight">That page isn&apos;t here.</h1>
+        <p className="text-sm text-muted">404</p>
+        <h1 className="mt-3 font-serif text-6xl leading-[1.02] tracking-[-0.025em]">That page isn&apos;t here.</h1>
         <p className="mt-3 text-muted">
           The link may be old, or the article or ticket was removed.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-5 text-sm">
           <Link
             href="/help"
-            className="rounded-lg bg-forest px-4 py-2.5 text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+            className="rounded-full bg-forest px-5 py-3.5 font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
           >
             Browse the help center
           </Link>

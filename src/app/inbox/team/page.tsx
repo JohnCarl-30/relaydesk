@@ -12,7 +12,7 @@ export default async function TeamPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
-      <h1 className="text-2xl font-medium tracking-tight">Team</h1>
+      <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Team</h1>
       <p className="mt-1 text-sm text-muted">Everyone here can answer tickets, edit articles, and invite others.</p>
       <div className="mt-8">
         <Section title="People">

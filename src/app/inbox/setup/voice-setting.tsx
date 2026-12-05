@@ -17,7 +17,7 @@ export function VoiceSetting({ status }: { status: VoiceStatus }) {
         <span
           className={
             status.provider === "elevenlabs"
-              ? "rounded-full bg-forest/10 px-2.5 py-1 text-xs font-medium text-forest"
+              ? "rounded-full bg-forest-soft px-2.5 py-1.5 text-xs font-medium leading-none text-forest"
               : "rounded-full bg-line px-2.5 py-1 text-xs font-medium text-muted"
           }
         >
