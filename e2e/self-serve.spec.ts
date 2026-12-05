@@ -81,6 +81,12 @@ test("import a pasted FAQ, then edit and delete articles", async ({ page }) => {
   await page.getByLabel("Articles to import").fill("no heading here");
   await page.getByRole("button", { name: "Import" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "## " })).toBeVisible();
+
+  // Getting text from a web page must not reach the server's own network.
+  await page.getByLabel("Web page address").fill("http://127.0.0.1:3217/api/health");
+  await page.getByRole("button", { name: "Get text from page" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "public web" })).toBeVisible();
+  await expect(page.getByLabel("Articles to import")).toHaveValue("no heading here");
 });
 
 test("invite a teammate who joins the same inbox, then remove them", async ({ page, browser }) => {
