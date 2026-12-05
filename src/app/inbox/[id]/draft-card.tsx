@@ -67,7 +67,7 @@ export function DraftCard({
 
   if (!draft) {
     return (
-      <section aria-label="Suggested reply" className="border-t border-line bg-forest/5 px-4 py-3 text-sm">
+      <section aria-label="Suggested reply" className="mx-7 mt-3 rounded-[10px] bg-forest-soft px-[18px] py-2.5 text-sm">
         <div className="flex items-center justify-between gap-3">
           <p className="text-muted">
             {enabled ? "No suggested reply yet." : "AI drafts are off."}
@@ -78,7 +78,7 @@ export function DraftCard({
               type="button"
               onClick={regenerate}
               disabled={pending}
-              className="shrink-0 text-xs text-forest transition-colors hover:text-forest-2 disabled:opacity-50"
+              className="shrink-0 text-xs font-medium text-forest transition-colors hover:text-forest-2 disabled:opacity-50"
             >
               {pending ? "Drafting…" : "Draft a reply"}
             </button>
@@ -89,15 +89,22 @@ export function DraftCard({
     );
   }
 
+  const send = () => void call(`/api/tickets/${ticketId}/draft/${draft.id}`, { action: "send", body: text });
+  const outlined =
+    "rounded-full px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-paper active:scale-[0.98] disabled:opacity-50";
+
   return (
-    <section aria-label="Suggested reply" className="border-t border-line bg-forest/5 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-xs">
-          <span className="font-medium">Suggested reply</span>
-          <span className="rounded bg-forest/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-forest">
+    <section
+      aria-label="Suggested reply"
+      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(27_61_49/0.3)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-forest-soft px-[18px] py-3">
+        <p className="flex items-center gap-2.5 text-sm">
+          <span className="font-medium text-forest">Suggested reply</span>
+          <span className="rounded-full px-2 py-1 text-xs font-medium leading-none text-forest shadow-[inset_0_0_0_1px_var(--forest)]">
             {draft.kind === "answer" ? "Answer" : "Holding reply"}
           </span>
-          <span className="text-muted">{draft.model}</span>
+          <span className="text-xs text-muted">{draft.model}</span>
         </p>
         <button
           type="button"
@@ -108,33 +115,42 @@ export function DraftCard({
           Regenerate
         </button>
       </div>
-      <p className="mt-1 text-xs text-muted">{draft.rationale}</p>
       <textarea
         aria-label="Suggested reply text"
         value={text}
         onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !pending && text.trim()) {
+            e.preventDefault();
+            send();
+          }
+        }}
         rows={4}
-        className="mt-2 w-full resize-none rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none ring-forest/20 focus:ring-2"
+        className="block w-full resize-none bg-transparent px-[18px] pb-1.5 pt-4 text-base leading-[1.6] outline-none"
       />
-      {draft.related.length ? (
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
-          Related:
-          {draft.related.map(({ title, href }) => (
-            <Link key={title} href={href} className="text-ink underline-offset-2 hover:text-forest hover:underline">
-              {title}
-            </Link>
-          ))}
-        </p>
-      ) : null}
-      {note ? <p role="status" className="mt-1 text-xs text-copper">{note}</p> : null}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="space-y-1 px-[18px] pb-3.5 text-xs text-muted">
+        <p>{draft.rationale}</p>
+        {draft.related.length ? (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            Related:
+            {draft.related.map(({ title, href }) => (
+              <Link key={title} href={href} className="text-ink underline underline-offset-[3px] hover:text-forest">
+                {title}
+              </Link>
+            ))}
+          </p>
+        ) : null}
+      </div>
+      {note ? <p role="status" className="px-[18px] pb-3 text-xs text-copper">{note}</p> : null}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-[18px] py-3">
+        <p className="text-xs text-muted">Edit the text before sending if you like · ⌘ Enter to send</p>
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor={`reject-${draft.id}`}>Reject reason</label>
           <select
             id={`reject-${draft.id}`}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="rounded-md border border-line bg-paper px-2 py-1 text-xs"
+            className="rounded-full border border-line bg-card px-3 py-2 text-xs"
           >
             {REJECT_REASONS.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
@@ -144,19 +160,19 @@ export function DraftCard({
             type="button"
             disabled={pending}
             onClick={() => void call(`/api/tickets/${ticketId}/draft/${draft.id}`, { action: "reject", reason })}
-            className="rounded-md border border-line px-2.5 py-1 text-xs transition hover:bg-paper active:scale-[0.98] disabled:opacity-50"
+            className={outlined}
           >
             Reject
           </button>
+          <button
+            type="button"
+            disabled={pending || !text.trim()}
+            onClick={send}
+            className="rounded-full bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
+          >
+            {text.trim() === draft.body ? "Send" : "Send edited"}
+          </button>
         </div>
-        <button
-          type="button"
-          disabled={pending || !text.trim()}
-          onClick={() => void call(`/api/tickets/${ticketId}/draft/${draft.id}`, { action: "send", body: text })}
-          className="rounded-lg bg-forest px-3.5 py-1.5 text-sm text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
-        >
-          {text.trim() === draft.body ? "Send" : "Send edited"}
-        </button>
       </div>
     </section>
   );

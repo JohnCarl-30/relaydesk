@@ -41,7 +41,7 @@ export function TicketActions({
           onChange={(e) =>
             void patch({ assignee: e.target.value === "" ? null : e.target.value })
           }
-          className="rounded-md border border-line bg-paper px-2 py-1 text-xs text-ink outline-none"
+          className="rounded-full border border-line bg-card px-3 py-2 text-sm font-medium text-ink outline-none"
         >
           <option value="">Unassigned</option>
           {/* Keep a former teammate's name selectable on tickets still assigned to them. */}
@@ -57,9 +57,8 @@ export function TicketActions({
         disabled={pending}
         onClick={() => void patch({ status: closed ? "open" : "closed" })}
         className={
-          closed
-            ? "rounded-md border border-line px-2.5 py-1 text-xs transition hover:bg-paper active:scale-[0.98]"
-            : "rounded-md bg-forest px-2.5 py-1 text-xs text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+          // Outlined either way: on an open ticket the loud button is Send, in the composer.
+          "rounded-full px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-paper active:scale-[0.98]"
         }
       >
         {closed ? "Reopen" : "Close"}
